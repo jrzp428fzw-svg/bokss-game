@@ -1,0 +1,4217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOKSS 弱智力王大賽</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 20px;
+    background: #141b42;
+    color: white;
+    font-family: Arial, "Microsoft JhengHei", sans-serif;
+    text-align: center;
+  }
+
+  h1 {
+    color: #ffe17a;
+    margin: 10px 0;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  h2 {
+    color: #ffe17a;
+  }
+
+  p {
+    line-height: 1.5;
+  }
+
+  button, input, textarea {
+    font: inherit;
+  }
+
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button:hover {
+    filter: brightness(1.1);
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #ffe17a;
+    outline-offset: 2px;
+  }
+
+  .nav, .controls, .groups {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 18px 0;
+  }
+
+  .nav button {
+    background: #ffe17a;
+    color: #252046;
+  }
+
+  .secondary {
+    background: white;
+    color: #202950;
+  }
+
+  .danger {
+    background: #ffb7b7;
+    color: #4c1e1e;
+  }
+
+  .active {
+    box-shadow: 0 0 0 4px #ffbc42;
+  }
+
+  .scoreboard {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 15px;
+    background: #293464;
+    border-radius: 15px;
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .team {
+    background: #3a477e;
+    border-radius: 12px;
+    padding: 10px;
+  }
+
+  .team-name {
+    font-size: 1.1rem;
+    font-weight: bold;
+  }
+
+  .score {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #ffe17a;
+    margin: 8px 0;
+  }
+
+  .team button {
+    padding: 8px 10px;
+    margin: 2px;
+    background: white;
+    color: #202950;
+  }
+
+  .score-step {
+    width: 85px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 0;
+    text-align: center;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 20px auto;
+  }
+
+  .board {
+    display: grid;
+    gap: 10px;
+  }
+
+  .list-board {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+
+  .choice-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .category {
+    background: #f6b847;
+    color: #202044;
+    border-radius: 10px;
+    padding: 15px 6px;
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+
+  .tile {
+    background: #4258ad;
+    color: white;
+    min-height: 76px;
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .tile.used {
+    background: #65708a;
+  }
+
+  .tile.pending {
+    border: 3px solid #ffca73;
+  }
+
+  .panel {
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 30px;
+    background: #293464;
+    border-radius: 18px;
+  }
+
+  .question {
+    font-size: clamp(1.4rem, 3vw, 2.3rem);
+    font-weight: bold;
+    line-height: 1.5;
+    margin: 30px 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .answer {
+    color: #ffe17a;
+    font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+    line-height: 1.5;
+    margin: 25px 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .primary {
+    background: #ffe17a;
+    color: #202044;
+  }
+
+  .editor {
+    text-align: left;
+    margin-top: 25px;
+    padding: 20px;
+    background: #394679;
+    border-radius: 12px;
+  }
+
+  label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 6px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    resize: vertical;
+  }
+
+  .note {
+    color: #dce3ff;
+    font-size: 0.95rem;
+  }
+
+  .warning {
+    color: #ffce85;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 650px) {
+    body {
+      padding: 10px;
+    }
+
+    .score-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .choice-board {
+      gap: 5px;
+    }
+
+    .category {
+      font-size: 0.9rem;
+      padding: 12px 3px;
+    }
+
+    .tile {
+      padding: 8px 4px;
+      font-size: 1rem;
+    }
+
+    .panel {
+      padding: 20px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<h1>🏆 弱智力王大賽 🏆</h1>
+<p>BOKSS 遊戲選題板</p>
+
+<div class="nav">
+  <button id="partAButton">A. 必答題</button>
+  <button id="partBButton">B. 搶答題</button>
+  <button id="partCButton">C. 選題環節</button>
+</div>
+
+<div class="scoreboard">
+  <strong>🏅 計分板</strong>
+  <p class="note">主持人自行加減分；題目分數不會自動加入。</p>
+
+  <label>
+    每次加／減分：
+    <input id="scoreStep" class="score-step" type="number"
+           value="10" min="1" step="1">
+  </label>
+
+  <div id="scoreGrid" class="score-grid"></div>
+</div>
+
+<div class="controls">
+  <button id="exportButton" class="secondary">💾 下載備份</button>
+  <button id="importButton" class="secondary">📂 匯入備份</button>
+  <button id="resetUsedButton" class="secondary">🔄 重設已選題目</button>
+  <button id="resetScoresButton" class="danger">🧮 重設分數</button>
+</div>
+
+<input id="importFile" type="file" accept=".json,application/json" hidden>
+
+<p class="note">
+  題目及分數通常會保存在本機瀏覽器。建議使用「下載備份」保存資料。
+</p>
+<p id="storageWarning" class="warning" hidden>
+  瀏覽器未能儲存資料。請使用「下載備份」，避免關閉後遺失修改。
+</p>
+
+<main class="container">
+
+  <section id="boardScreen">
+    <h2 id="boardTitle"></h2>
+    <p id="boardHint" class="note"></p>
+    <div id="groupButtons" class="groups"></div>
+    <div id="board" class="board"></div>
+  </section>
+
+  <section id="questionScreen" class="panel" hidden>
+    <h2 id="questionTitle"></h2>
+    <div id="questionText" class="question"></div>
+
+    <button id="answerButton" class="primary">👀 顯示答案</button>
+    <div id="answerText" class="answer" hidden></div>
+
+    <div class="controls">
+      <button id="editButton" class="secondary">✏️ 編輯這條題目</button>
+      <button id="backButton" class="secondary">⬅️ 返回選題板</button>
+    </div>
+
+    <div id="editor" class="editor" hidden>
+      <h3>編輯題目及答案</h3>
+      <p class="note">可以輸入多行文字。修改後請按「儲存」。</p>
+
+      <label for="editQuestion">題目</label>
+      <textarea id="editQuestion"></textarea>
+
+      <label for="editAnswer">答案</label>
+      <textarea id="editAnswer"></textarea>
+
+      <div class="controls">
+        <button id="saveEditButton" class="primary">💾 儲存</button>
+        <button id="cancelEditButton" class="secondary">取消</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/*
+  所有題目都可以在遊戲畫面內修改。
+  「待補充」和「待核實」的內容，請比賽前檢查。
+*/
+
+const defaultData = {
+  A: {
+    "A組": [
+      {
+        category: "電視劇主題曲",
+        q: "電視劇《溏心風暴》的主題曲叫甚麼名字？",
+        a: "《講不出聲》"
+      },
+      {
+        category: "唐詩接龍",
+        q: "請接出《詠鵝》的後兩句：\n\n鵝，鵝，鵝，\n曲項向天歌。\n＿＿＿＿＿＿，＿＿＿＿＿＿。",
+        a: "白毛浮綠水，紅掌撥清波。"
+      },
+      {
+        category: "電影",
+        q: "以下哪一套電影沒有劉德華參演？\n\nA.《無間道》\nB.《反貪風暴》\nC.《暗戰》\nD.《旺角卡門》",
+        a: "B.《反貪風暴》"
+      },
+      {
+        category: "心理學",
+        q: "班杜拉（Albert Bandura）提出了以下哪個理論？\n\nA. 社會學習理論\nB. 古典制約理論\nC. 心理社會發展理論\nD. 需求層次理論",
+        a: "A. 社會學習理論"
+      },
+      {
+        category: "社福界",
+        q: "香港社福界的整筆撥款資助制度於哪一年開始推行？\n\nA. 1997 年\nB. 1999 年\nC. 2001 年\nD. 2005 年",
+        a: "C. 2001 年"
+      },
+      {
+        category: "香港地理",
+        q: "以下哪一條是香港最長的單一命名公路？\n\nA. 青山公路\nB. 屯門公路\nC. 大埔公路\nD. 吐露港公路",
+        a: "A. 青山公路\n\n請於比賽前核實定義及答案。"
+      },
+      {
+        category: "世界時差",
+        q: "在 2026 年 7 月 15 日，香港時間與美國紐約時間相差多少？\n\nA. 香港快 10 小時\nB. 香港快 12 小時\nC. 香港慢 12 小時\nD. 香港快 14 小時",
+        a: "B. 香港快 12 小時\n\n該日紐約採用夏令時間。"
+      },
+      {
+        category: "政府吉祥物",
+        q: "香港警務處於 2020 年推出的防騙吉祥物叫甚麼名字？",
+        a: "提子\n\n名字取自「提防騙子」。"
+      }
+    ],
+
+    "B組": [
+      {
+        category: "電視劇主題曲",
+        q: "電視劇《宮心計》的主題曲叫甚麼名字？",
+        a: "《攻心計》"
+      },
+      {
+        category: "唐詩接龍",
+        q: "請接出《登鸛雀樓》的後兩句：\n\n白日依山盡，\n黃河入海流。\n＿＿＿＿＿＿，＿＿＿＿＿＿。",
+        a: "欲窮千里目，更上一層樓。"
+      },
+      {
+        category: "電影",
+        q: "以下哪一套電影沒有劉青雲參演？\n\nA.《神探》\nB.《竊聽風雲》\nC.《掃毒》\nD.《無間道》",
+        a: "D.《無間道》"
+      },
+      {
+        category: "心理學",
+        q: "鮑爾比（John Bowlby）提出了以下哪個理論？\n\nA. 多元智能理論\nB. 認知失調理論\nC. 依附理論\nD. 心理性慾發展理論",
+        a: "C. 依附理論"
+      },
+      {
+        category: "社福界",
+        q: "香港其中一間歷史悠久的慈善機構於 1870 年成立，原名為「東華醫院」。這間機構現時叫甚麼名字？\n\nA. 香港紅十字會\nB. 東華三院\nC. 博愛醫院\nD. 保良局",
+        a: "B. 東華三院"
+      },
+      {
+        category: "香港地理",
+        q: "以下哪一條是香港最長的行車隧道？\n\nA. 獅子山隧道\nB. 大老山隧道\nC. 屯門赤鱲角隧道\nD. 西區海底隧道",
+        a: "C. 屯門赤鱲角隧道"
+      },
+      {
+        category: "世界時差",
+        q: "在 2026 年 7 月 15 日，香港時間與加拿大溫哥華時間相差多少？\n\nA. 香港快 12 小時\nB. 香港慢 15 小時\nC. 香港快 15 小時\nD. 香港快 16 小時",
+        a: "C. 香港快 15 小時"
+      },
+      {
+        category: "政府吉祥物",
+        q: "香港消防處於 2018 年推出的急救宣傳吉祥物及代言人叫甚麼名字？",
+        a: "任何仁（Anyone）"
+      }
+    ],
+
+    "C組": [
+      {
+        category: "電視劇主題曲",
+        q: "電視劇《On Call 36小時》的主題曲叫甚麼名字？",
+        a: "《連續劇》"
+      },
+      {
+        category: "唐詩接龍",
+        q: "請接出《樂遊原》的後兩句：\n\n向晚意不適，\n驅車登古原。\n＿＿＿＿＿＿，＿＿＿＿＿＿。",
+        a: "夕陽無限好，只是近黃昏。"
+      },
+      {
+        category: "電影",
+        q: "【待修改】以下哪一套電影沒有林家棟參演？\n\nA.《無間道》\nB.《樹大招風》\nC.《智齒》\nD.《明日戰記》",
+        a: "待核實及修改。\n\n林家棟有參演《明日戰記》，因此原本的 D 選項不是正確答案。請更換選項後再使用。"
+      },
+      {
+        category: "心理學",
+        q: "斯金納（B. F. Skinner）提出了以下哪個理論？\n\nA. 生態系統理論\nB. 操作制約理論\nC. 道德發展理論\nD. 社會文化理論",
+        a: "B. 操作制約理論"
+      },
+      {
+        category: "社福界",
+        q: "在香港，若以擔保有限公司形式成立非政府組織，以 25 名或以下創辦成員、電子提交及申請一年期商業登記證計算，單計政府規費約需多少港元？\n\nA. $1,505\nB. $2,005\nC. $2,505\nD. $3,505",
+        a: "C. $2,505\n\n按提供的資料及條件；請於比賽前核實最新收費。"
+      },
+      {
+        category: "香港地理",
+        q: "以下哪一條是香港四條長途遠足徑中最長的一條？\n\nA. 衞奕信徑\nB. 麥理浩徑\nC. 鳳凰徑\nD. 港島徑",
+        a: "B. 麥理浩徑"
+      },
+      {
+        category: "世界時差",
+        q: "在 2026 年 7 月 15 日，香港時間與法國巴黎時間相差多少？\n\nA. 香港快 6 小時\nB. 香港慢 6 小時\nC. 香港快 8 小時\nD. 香港慢 8 小時",
+        a: "A. 香港快 6 小時\n\n該日巴黎採用夏令時間。"
+      },
+      {
+        category: "政府吉祥物",
+        q: "香港「清潔香港」運動的龍形吉祥物於 1990 年代推出，牠叫甚麼名字？",
+        a: "清潔龍阿德"
+      }
+    ],
+
+    "D組": [
+      {
+        category: "電視劇主題曲",
+        q: "電視劇《使徒行者》的主題曲叫甚麼名字？",
+        a: "《越難越愛》"
+      },
+      {
+        category: "唐詩接龍",
+        q: "請接出《憫農》的後兩句：\n\n鋤禾日當午，\n汗滴禾下土。\n＿＿＿＿＿＿，＿＿＿＿＿＿。",
+        a: "誰知盤中餐，粒粒皆辛苦。\n\n亦可考慮接受「誰知盤中飧」。"
+      },
+      {
+        category: "電影",
+        q: "以下哪一套電影沒有張家輝參演？\n\nA.《逆戰》\nB.《掃毒》\nC.《無雙》\nD.《激戰》",
+        a: "C.《無雙》"
+      },
+      {
+        category: "心理學",
+        q: "皮亞傑（Jean Piaget）提出了以下哪個理論？\n\nA. 計劃行為理論\nB. 人本主義理論\nC. 理性情緒行為理論\nD. 認知發展理論",
+        a: "D. 認知發展理論"
+      },
+      {
+        category: "社福界",
+        q: "現任香港社會福利署署長是誰？\n\nA. 李佩詩女士，JP\nB. 鄧海韻女士，JP\nC. 陳帆先生，JP\nD. 杜永恒先生，JP",
+        a: "D. 杜永恒先生，JP\n\n請於比賽前核實現任人選。"
+      },
+      {
+        category: "香港地理",
+        q: "以下哪一個是香港儲水量最大的水塘？\n\nA. 石壁水塘\nB. 城門水塘\nC. 船灣淡水湖\nD. 萬宜水庫",
+        a: "D. 萬宜水庫"
+      },
+      {
+        category: "世界時差",
+        q: "在 2026 年 7 月 15 日，香港時間與澳洲悉尼時間相差多少？\n\nA. 香港快 2 小時\nB. 香港慢 1 小時\nC. 香港快 3 小時\nD. 香港慢 2 小時",
+        a: "D. 香港慢 2 小時\n\n該日悉尼採用標準時間。"
+      },
+      {
+        category: "政府吉祥物",
+        q: "香港環境及生態局的環保宣傳代表於 2013 年推出，牠叫甚麼名字？",
+        a: "大嘥鬼（Big Waster）"
+      }
+    ]
+  },
+
+  B: [
+    {
+      category: "昆蟲",
+      q: "以下哪一種是昆蟲？\n\nA. 蚯蚓\nB. 蜘蛛\nC. 蜈蚣\nD. 蟋蟀",
+      a: "D. 蟋蟀"
+    },
+    {
+      category: "BOKSS 徽號",
+      q: "浸信會愛羣社會服務處的徽號有甚麼意義？",
+      a: "上方三個實心圓代表三個頭，表達「一群」人的意思。\n\n下方是三個身體，中間以十字架接連，象徵神的愛把人群連接起來。\n\n徽號提醒同工在社區中見證及分享基督的愛；對服務對象來說，亦是盼望的象徵。"
+    },
+    {
+      category: "最低工資",
+      q: "香港的法定最低工資，每小時是多少港元？",
+      a: "$43.1\n\n請於比賽前核實適用日期及金額。"
+    },
+    {
+      category: "冬甩世界紀錄",
+      q: "根據健力士世界紀錄，一分鐘內堆疊最多冬甩的紀錄是多少個？",
+      a: "筆記答案：13 個。\n\n待核實紀錄名稱、數字及日期。"
+    },
+    {
+      category: "三無大廈",
+      q: "香港「三無大廈」中的「三無」是指哪三項？",
+      a: "1. 沒有業主立案法團\n2. 沒有任何形式的居民組織\n3. 沒有聘用物業管理公司"
+    },
+    {
+      category: "百合谷餐廳",
+      q: "百合谷餐廳的營業日子及營業時間是甚麼？",
+      a: "星期一至六：上午 7 時 30 分至下午 5 時 15 分。\n\n星期日及公眾假期休息。\n\n主持人可考慮接受時間誤差 ±15 分鐘。"
+    },
+    {
+      category: "香港紙幣",
+      q: "2018 年版香港 $500 紙幣的背面，以甚麼香港自然景觀為主題？",
+      a: "香港聯合國教科文組織世界地質公園的六角形岩柱。"
+    },
+    {
+      category: "BOKSS CEO 年薪",
+      q: "根據 BOKSS《2025–2026 年度最高三層職員薪酬檢討報告》，CEO 的年薪是多少港元？\n\n接受誤差 ±$100,000。",
+      a: "$2,106,871\n\n接受範圍：$2,006,871 至 $2,206,871。\n\n請核對報告內容及薪酬口徑。"
+    },
+    {
+      category: "DSM-5",
+      q: "DSM-5 的中文全稱是甚麼？",
+      a: "《精神疾病診斷與統計手冊》第五版。\n\n可接受意思相同的中文譯名。"
+    },
+    {
+      category: "譚仔三哥",
+      q: "譚仔三哥一餸米線的基本價格是多少港元？",
+      a: "$42\n\n請於比賽前確認分店、日期及價格。"
+    },
+    {
+      category: "社工七大原則",
+      q: "請說出社會工作中的七大原則。",
+      a: "1. 個別化 — Individualization\n2. 有目的地表達感受 — Purposeful expression of feelings\n3. 有控制的情緒投入 — Controlled emotional involvement\n4. 接納 — Acceptance\n5. 不批判 — Non-judgmental attitude\n6. 服務使用者自決 — Client self-determination\n7. 保密 — Confidentiality"
+    },
+    {
+      category: "港鐵出閘時間",
+      q: "乘搭港鐵時，如果入閘後超過 150 分鐘仍未出閘，需要繳付多少費用？",
+      a: "筆記似乎寫了 $64。\n\n待核實金額及適用條件。"
+    },
+    {
+      category: "BOKSS 五大宗旨",
+      q: "浸信會愛羣社會服務處的五大宗旨是甚麼？",
+      a: "1. 信仰與專業之揉合\n2. 全人關懷\n3. 創新服務\n4. 社工訓練\n5. 教會合作"
+    },
+    {
+      category: "長洲渡輪",
+      q: "平日乘搭中環至長洲的普通渡輪，成人普通位單程船費是多少港元？",
+      a: "筆記上的答案似乎是 $16.7。\n\n待核實金額及適用日期。"
+    },
+    {
+      category: "ACEO 姓名筆劃",
+      q: "本機構 ACEO 盤鳳愛的中文姓名，三個字合共有多少筆劃？",
+      a: "42 劃。\n\n盤：15 劃\n鳳：14 劃\n愛：13 劃"
+    }
+  ],
+
+  C: {
+    "服務": [
+      {
+        points: 10,
+        q: "K83 703 的電話號碼是多少？",
+        a: "3703 6206"
+      },
+      {
+        points: 20,
+        q: "根據 BOKSS Portal，機構共有多少個部門？不包括 T&E。",
+        a: "8 個部門"
+      },
+      {
+        points: 30,
+        q: "請說出 ICY 所提及的八大智能中，任何六項。",
+        a: "語言智能、空間智能、邏輯數理智能、肢體動覺智能、音樂智能、人際關係智能、自省智能、觀察智能。\n\n答對任何六項即可。"
+      },
+      {
+        points: 40,
+        q: "浸信會愛羣社會服務處於哪一年成立？",
+        a: "1982 年"
+      },
+      {
+        points: 50,
+        q: "機構後門地下（G/F）有一個 QR code。掃描後會顯示甚麼內容？",
+        a: "待補充答案。"
+      }
+    ],
+
+    "時事": [
+      {
+        points: 10,
+        q: "2026 年度《叱咤樂壇流行榜頒獎典禮》的「至尊歌曲大獎」由哪首歌曲獲得？",
+        a: "待確認得獎結果。\n\n請確認題目所指的頒獎年度。"
+      },
+      {
+        points: 20,
+        q: "哪位香港男子花劍運動員兼獨立男歌手於 2026 年出道？",
+        a: "蔡俊彥"
+      },
+      {
+        points: 30,
+        q: "香港政府不再沿用貧窮線作為扶貧工作的主要指標，改為推行甚麼扶貧策略？",
+        a: "精準扶貧"
+      },
+      {
+        points: 40,
+        q: "根據 2021 年人口普查，香港少數族裔人士約佔總人口的百分之多少？",
+        a: "約 8.4%。\n\n請於比賽前核實統計定義及答案。"
+      },
+      {
+        points: 50,
+        q: "香港明愛與 Pureverse 合作推出一項 24 小時 AI 情緒支援服務，為 16 歲或以上人士提供 AI 情感陪伴。這項計劃叫甚麼名字？",
+        a: "《戀愛 Emo 時》"
+      }
+    ],
+
+    "Gen Z": [
+      {
+        points: 10,
+        q: "西班牙有一個除夕習俗：人們會在午夜鐘聲響起時吃葡萄，祈求來年好運。請問要吃多少顆葡萄？",
+        a: "12 顆。\n\n每顆代表新一年的一個月份。"
+      },
+      {
+        points: 20,
+        q: "請試唱《小麗不哭》中連續四句歌詞。",
+        a: "請主持人預先準備歌詞，現場核對。"
+      },
+      {
+        points: 30,
+        q: "【待補充】圖片題。\n\n請主持人提供圖片及題目。",
+        a: "待補充答案。\n\n本程式暫不支援上載圖片，可另外展示圖片。"
+      },
+      {
+        points: 40,
+        q: "請將網絡文化中的人物類型與描述配對：\n\n1. Alpha\n2. Beta\n3. Gamma\n4. Delta\n5. Omega\n6. Sigma\n\nA. 友善、合作，樂於支持別人\nB. 獨立的「孤狼」，不追隨群體階級\nC. 外向、有主導性，經常處於群體中心\nD. 比較局外、自立，不太參與社交圈子\nE. 務實、平凡，可能正處於人生轉變階段\nF. 愛反思、有理想，對情緒較敏感",
+        a: "1–C、2–A、3–F、4–E、5–D、6–B。\n\n這些是網絡刻板印象或迷因，並非經科學驗證的人格分類。"
+      },
+      {
+        points: 50,
+        q: "【待補充】Gen Z 50 分題目。",
+        a: "待補充答案。"
+      }
+    ],
+
+    "聖經": [
+      {
+        points: 10,
+        q: "上帝吩咐誰建造方舟，預備迎接洪水？",
+        a: "挪亞。\n\n創世記 6:13–14。\n\n此題為暫定題目。"
+      },
+      {
+        points: 20,
+        q: "請背誦《詩篇》23:1 的整句經文。",
+        a: "「耶和華是我的牧者，我必不致缺乏。」\n\n詩篇 23:1（和合本）。"
+      },
+      {
+        points: 30,
+        q: "《哥林多前書》一共有多少章？",
+        a: "16 章"
+      },
+      {
+        points: 40,
+        q: "聖經記載，誰的驢曾經開口跟他說話？",
+        a: "巴蘭。\n\n民數記 22:28–30。\n\n此題為暫定題目。"
+      },
+      {
+        points: 50,
+        q: "十五世紀在西方，第一部使用金屬活字印刷技術印製的大型書籍，是哪一本著名聖經？",
+        a: "《古騰堡聖經》。\n\n它是西方最早以金屬活字印刷的大型書籍之一。"
+      }
+    ]
+  }
+};
+
+const storageKey = "bokss_quiz_three_parts_v1";
+const groupNames = ["A組", "B組", "C組", "D組"];
+const cCategories = ["服務", "時事", "Gen Z", "聖經"];
+const pointLevels = [50, 40, 30, 20, 10];
+
+const $ = id => document.getElementById(id);
+const clone = value => JSON.parse(JSON.stringify(value));
+
+let data = clone(defaultData);
+let used = [];
+let scores = [0, 0, 0, 0];
+let currentPart = "A";
+let currentGroup = "A組";
+let currentCard = null;
+let currentKey = "";
+
+function validData(candidate) {
+  return candidate &&
+    candidate.A &&
+    groupNames.every(g =>
+      Array.isArray(candidate.A[g]) &&
+      candidate.A[g].length === 8 &&
+      candidate.A[g].every(card =>
+        card && typeof card.q === "string" &&
+        typeof card.a === "string"
+      )
+    ) &&
+    Array.isArray(candidate.B) &&
+    candidate.B.length === 15 &&
+    candidate.B.every(card =>
+      card && typeof card.q === "string" &&
+      typeof card.a === "string"
+    ) &&
+    candidate.C &&
+    cCategories.every(c =>
+      Array.isArray(candidate.C[c]) &&
+      candidate.C[c].length === 5 &&
+      candidate.C[c].every(card =>
+        card && typeof card.q === "string" &&
+        typeof card.a === "string"
+      )
+    );
+}
+
+function loadSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+
+    if (saved && validData(saved.data)) {
+      data = saved.data;
+      used = Array.isArray(saved.used) ? saved.used : [];
+
+      if (Array.isArray(saved.scores) && saved.scores.length === 4) {
+        scores = saved.scores.map(n => Number(n) || 0);
+      }
+    }
+  } catch (error) {
+    $("storageWarning").hidden = false;
+  }
+}
+
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({
+      data,
+      used,
+      scores
+    }));
+  } catch (error) {
+    $("storageWarning").hidden = false;
+  }
+}
+
+function makeButton(text, className, action) {
+  const button = document.createElement("button");
+  button.textContent = text;
+  button.className = className;
+  button.addEventListener("click", action);
+  return button;
+}
+
+function renderScores() {
+  const grid = $("scoreGrid");
+  grid.replaceChildren();
+
+  groupNames.forEach((name, index) => {
+    const team = document.createElement("div");
+    team.className = "team";
+
+    const label = document.createElement("div");
+    label.className = "team-name";
+    label.textContent = name;
+
+    const score = document.createElement("div");
+    score.className = "score";
+    score.textContent = scores[index];
+
+    const minus = makeButton("－", "", () => changeScore(index, -1));
+    const plus = makeButton("＋", "", () => changeScore(index, 1));
+
+    team.append(label, score, minus, plus);
+    grid.appendChild(team);
+  });
+}
+
+function changeScore(index, direction) {
+  const step = Number($("scoreStep").value);
+
+  if (!Number.isFinite(step) || step <= 0) {
+    alert("請輸入大於零的加減分數。");
+    return;
+  }
+
+  scores[index] += direction * step;
+  persist();
+  renderScores();
+}
+
+function isPending(card) {
+  return /待補充|待修改|待核實/.test(card.q + card.a);
+}
+
+function addTile(container, label, card, key) {
+  const button = makeButton(label, "tile", () => {
+    openQuestion(card, key, label);
+  });
+
+  if (used.includes(key)) {
+    button.classList.add("used");
+    button.textContent += "\n✓ 已選";
+  }
+
+  if (isPending(card)) {
+    button.classList.add("pending");
+    button.textContent += "\n⚠ 待處理";
+  }
+
+  button.style.whiteSpace = "pre-line";
+  container.appendChild(button);
+}
+
+function setPart(part) {
+  currentPart = part;
+  showBoard();
+}
+
+function showBoard() {
+  $("questionScreen").hidden = true;
+  $("boardScreen").hidden = false;
+  $("editor").hidden = true;
+  currentCard = null;
+
+  const board = $("board");
+  const groupButtons = $("groupButtons");
+  board.replaceChildren();
+  groupButtons.replaceChildren();
+
+  ["A", "B", "C"].forEach(part => {
+    $( "part" + part + "Button" ).classList.toggle(
+      "active",
+      currentPart === part
+    );
+  });
+
+  if (currentPart === "A") {
+    $("boardTitle").textContent = "A. 必答題";
+    $("boardHint").textContent =
+      "先選組別，再選類別。每組有八條題目。";
+
+    groupNames.forEach(group => {
+      const button = makeButton(group, "secondary", () => {
+        currentGroup = group;
+        showBoard();
+      });
+
+      if (group === currentGroup) {
+        button.classList.add("active");
+      }
+
+      groupButtons.appendChild(button);
+    });
+
+    board.className = "board list-board";
+
+    data.A[currentGroup].forEach((card, index) => {
+      addTile(
+        board,
+        currentGroup + "｜" + card.category,
+        card,
+        "A-" + currentGroup + "-" + index
+      );
+    });
+
+  } else if (currentPart === "B") {
+    $("boardTitle").textContent = "B. 搶答題";
+    $("boardHint").textContent =
+      "點選題目。已選題目仍可再次開啟。";
+
+    board.className = "board list-board";
+
+    data.B.forEach((card, index) => {
+      addTile(
+        board,
+        "第 " + (index + 1) + " 題｜" + card.category,
+        card,
+        "B-" + index
+      );
+    });
+
+  } else {
+    $("boardTitle").textContent = "C. 選題環節";
+    $("boardHint").textContent =
+      "選擇類別及分數。橙色邊框表示題目或答案需要處理。";
+
+    board.className = "board choice-board";
+
+    cCategories.forEach(category => {
+      const heading = document.createElement("div");
+      heading.className = "category";
+      heading.textContent = category;
+      board.appendChild(heading);
+    });
+
+    pointLevels.forEach(points => {
+      cCategories.forEach(category => {
+        const card = data.C[category].find(item => item.points === points);
+
+        if (card) {
+          addTile(
+            board,
+            "+" + points,
+            card,
+            "C-" + category + "-" + points
+          );
+        }
+      });
+    });
+  }
+}
+
+function openQuestion(card, key, label) {
+  currentCard = card;
+  currentKey = key;
+
+  if (!used.includes(key)) {
+    used.push(key);
+  }
+
+  persist();
+
+  let title = label;
+
+  if (currentPart === "C") {
+    const pieces = key.split("-");
+    title = pieces[1] + "　+" + card.points + " 分";
+  }
+
+  $("questionTitle").textContent = title;
+  $("questionText").textContent = card.q;
+  $("answerText").textContent = "答案：\n" + card.a;
+  $("answerText").hidden = true;
+  $("answerButton").hidden = false;
+  $("editor").hidden = true;
+
+  $("boardScreen").hidden = true;
+  $("questionScreen").hidden = false;
+  window.scrollTo(0, 0);
+}
+
+$("answerButton").addEventListener("click", () => {
+  $("answerText").hidden = false;
+  $("answerButton").hidden = true;
+});
+
+$("backButton").addEventListener("click", () => {
+  showBoard();
+  window.scrollTo(0, 0);
+});
+
+$("editButton").addEventListener("click", () => {
+  if (!currentCard) return;
+
+  $("editQuestion").value = currentCard.q;
+  $("editAnswer").value = currentCard.a;
+  $("editor").hidden = false;
+  $("editor").scrollIntoView({ behavior: "smooth" });
+});
+
+$("cancelEditButton").addEventListener("click", () => {
+  $("editor").hidden = true;
+});
+
+$("saveEditButton").addEventListener("click", () => {
+  if (!currentCard) return;
+
+  const question = $("editQuestion").value.trim();
+  const answer = $("editAnswer").value.trim();
+
+  if (!question || !answer) {
+    alert("請填寫題目及答案。");
+    return;
+  }
+
+  currentCard.q = question;
+  currentCard.a = answer;
+
+  $("questionText").textContent = question;
+  $("answerText").textContent = "答案：\n" + answer;
+  $("answerText").hidden = true;
+  $("answerButton").hidden = false;
+  $("editor").hidden = true;
+
+  persist();
+  alert("已儲存修改。");
+});
+
+$("partAButton").addEventListener("click", () => setPart("A"));
+$("partBButton").addEventListener("click", () => setPart("B"));
+$("partCButton").addEventListener("click", () => setPart("C"));
+
+$("resetUsedButton").addEventListener("click", () => {
+  const ok = confirm(
+    "確定清除所有「已選」標記？題目內容及分數不會改變。"
+  );
+
+  if (!ok) return;
+
+  used = [];
+  persist();
+  showBoard();
+});
+
+$("resetScoresButton").addEventListener("click", () => {
+  const ok = confirm("確定將四組分數全部重設為零？");
+
+  if (!ok) return;
+
+  scores = [0, 0, 0, 0];
+  persist();
+  renderScores();
+});
+
+$("exportButton").addEventListener("click", () => {
+  const backup = {
+    version: 1,
+    data,
+    used,
+    scores
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(backup, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "bokss-game-backup.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+$("importButton").addEventListener("click", () => {
+  $("importFile").click();
+});
+
+$("importFile").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    try {
+      const backup = JSON.parse(reader.result);
+
+      if (!validData(backup.data)) {
+        throw new Error("Invalid backup");
+      }
+
+      const ok = confirm(
+        "匯入備份會取代目前的題目、已選標記及分數。繼續嗎？"
+      );
+
+      if (!ok) return;
+
+      data = backup.data;
+      used = Array.isArray(backup.used) ? backup.used : [];
+      scores = Array.isArray(backup.scores) &&
+               backup.scores.length === 4
+        ? backup.scores.map(n => Number(n) || 0)
+        : [0, 0, 0, 0];
+
+      persist();
+      renderScores();
+      showBoard();
+      alert("備份已匯入。");
+
+    } catch (error) {
+      alert("無法讀取備份，請選擇本遊戲下載的 JSON 備份檔。");
+    }
+
+    event.target.value = "";
+  };
+
+  reader.onerror = () => {
+    alert("無法讀取檔案。");
+    event.target.value = "";
+  };
+
+  reader.readAsText(file, "UTF-8");
+});
+
+loadSaved();
+renderScores();
+showBoard();
+</script>
+<script>
+/* =====================================================
+   BOKSS quiz update
+   Part A: sequential sets + 30-second timer
+   Part B: sequential questions + one attempt per team
+   Part C: unchanged
+   ===================================================== */
+
+(function () {
+  const progressKey = "bokss_quiz_progress_v2";
+
+  const oldShowBoard = showBoard;
+  const oldOpenQuestion = openQuestion;
+
+  let timerId = null;
+  let deadline = null;
+
+  function newProgress() {
+    return {
+      aPosition: [0, 0, 0, 0],
+      aResults: [{}, {}, {}, {}],
+      bPosition: 0,
+      bAttempts: {},
+      bFinished: {}
+    };
+  }
+
+  function validProgress(p) {
+    return p &&
+      Array.isArray(p.aPosition) &&
+      p.aPosition.length === 4 &&
+      p.aPosition.every(n => Number.isInteger(n) && n >= 0 && n <= 8) &&
+      Array.isArray(p.aResults) &&
+      p.aResults.length === 4 &&
+      p.aResults.every(x => x && typeof x === "object") &&
+      Number.isInteger(p.bPosition) &&
+      p.bPosition >= 0 &&
+      p.bPosition <= 15 &&
+      p.bAttempts &&
+      typeof p.bAttempts === "object" &&
+      p.bFinished &&
+      typeof p.bFinished === "object";
+  }
+
+  let progress = newProgress();
+
+  try {
+    const savedProgress = JSON.parse(localStorage.getItem(progressKey));
+
+    if (validProgress(savedProgress)) {
+      progress = savedProgress;
+    }
+  } catch (error) {
+    $("storageWarning").hidden = false;
+  }
+
+  function saveAll() {
+    persist();
+
+    try {
+      localStorage.setItem(progressKey, JSON.stringify(progress));
+    } catch (error) {
+      $("storageWarning").hidden = false;
+    }
+  }
+
+  /*
+    Update earlier questions only if the original wording is still present.
+    This avoids overwriting questions already edited by the host.
+  */
+
+  const filmCard = data.A["C組"][2];
+
+  if (
+    filmCard &&
+    filmCard.q.includes("林家棟") &&
+    filmCard.q.includes("明日戰記")
+  ) {
+    filmCard.q =
+      "以下哪一套電影沒有林家棟參演？\n\n" +
+      "A.《無間道》\n" +
+      "B.《樹大招風》\n" +
+      "C.《智齒》\n" +
+      "D.《功夫》";
+
+    filmCard.a = "D.《功夫》";
+  }
+
+  const mtrCard = data.B[11];
+
+  if (
+    mtrCard &&
+    mtrCard.q.includes("150 分鐘") &&
+    mtrCard.a.includes("$64")
+  ) {
+    mtrCard.q =
+      "根據港鐵《車票發出條件》，若乘客沒有合法授權或合理解釋，" +
+      "入閘後超過 150 分鐘仍未離開付費區域，可能最高被徵收多少附加費？";
+
+    mtrCard.a =
+      "$66。\n\n" +
+      "這是提供的報道所列金額；附加費按當時最高額的成人或特惠單程車費計算，請於比賽前核對。";
+  }
+
+  const ferryCard = data.B[13];
+
+  if (
+    ferryCard &&
+    ferryCard.q.includes("長洲") &&
+    ferryCard.a.includes("16.7")
+  ) {
+    ferryCard.q =
+      "星期一至六（公眾假期除外），乘搭中環至長洲的普通渡輪，" +
+      "成人普通位單程船費是多少港元？";
+
+    ferryCard.a =
+      "HK$16.70。\n\n請於比賽前核對適用日期及最新票價。";
+  }
+
+  saveAll();
+
+  /* ---------- Add display areas ---------- */
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    .round-status {
+      margin: 18px 0;
+      padding: 14px;
+      background: #394679;
+      border-radius: 12px;
+      line-height: 1.6;
+    }
+
+    .timer-display {
+      display: inline-block;
+      margin: 12px 0;
+      padding: 10px 25px;
+      border-radius: 12px;
+      background: #ffe17a;
+      color: #202044;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .timer-expired {
+      background: #ffb7b7;
+      color: #5a1010;
+    }
+
+    .attempt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .attempt-team {
+      background: #394679;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .attempt-team button {
+      margin: 4px;
+    }
+
+    .round-status button:disabled,
+    .attempt-team button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: none;
+    }
+
+    @media (max-width: 600px) {
+      .attempt-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const roundArea = document.createElement("div");
+  roundArea.id = "roundArea";
+  roundArea.hidden = true;
+
+  $("answerText").insertAdjacentElement("afterend", roundArea);
+
+  const resetProgressButton = document.createElement("button");
+resetProgressButton.id = "resetProgressButton";
+  resetProgressButton.className = "secondary";
+  resetProgressButton.textContent = "🔄 重設 A、B 進度";
+
+  $("resetScoresButton").insertAdjacentElement(
+    "afterend",
+    resetProgressButton
+  );
+
+  /* ---------- Scoreboard labels ---------- */
+
+  renderScores = function () {
+    const grid = $("scoreGrid");
+    grid.replaceChildren();
+
+    for (let i = 0; i < 4; i++) {
+      const team = document.createElement("div");
+      team.className = "team";
+
+      const label = document.createElement("div");
+      label.className = "team-name";
+      label.textContent = "第 " + (i + 1) + " 組";
+
+      const score = document.createElement("div");
+      score.className = "score";
+      score.textContent = scores[i];
+
+      const minus = makeButton("－", "", () => changeScore(i, -1));
+      const plus = makeButton("＋", "", () => changeScore(i, 1));
+
+      team.append(label, score, minus, plus);
+      grid.appendChild(team);
+    }
+  };
+
+  /* ---------- Timer ---------- */
+
+  function stopTimer() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+
+    deadline = null;
+  }
+
+  function startTimer(display) {
+    stopTimer();
+
+    deadline = Date.now() + 30000;
+
+    function update() {
+      const remaining = Math.max(
+        0,
+        Math.ceil((deadline - Date.now()) / 1000)
+      );
+
+      display.textContent = "⏱ " + remaining + " 秒";
+
+      if (remaining === 0) {
+        display.classList.add("timer-expired");
+        display.textContent = "⏱ 時間到！";
+        stopTimer();
+      }
+    }
+
+    update();
+    timerId = setInterval(update, 200);
+  }
+
+  // Revealing the answer stops the Part A timer.
+  $("answerButton").addEventListener("click", stopTimer);
+
+  /* ---------- Shared helpers ---------- */
+
+  function revealAnswer() {
+    stopTimer();
+    $("answerText").hidden = false;
+    $("answerButton").hidden = true;
+  }
+
+  function setNavigationHighlight() {
+    ["A", "B", "C"].forEach(part => {
+      $("part" + part + "Button").classList.toggle(
+        "active",
+        currentPart === part
+      );
+    });
+  }
+
+  function openBasicQuestion(card, key, title) {
+    stopTimer();
+
+    currentCard = card;
+    currentKey = key;
+
+    if (!used.includes(key)) {
+      used.push(key);
+    }
+
+    saveAll();
+
+    $("questionTitle").textContent = title;
+    $("questionText").textContent = card.q;
+    $("answerText").textContent = "答案：\n" + card.a;
+
+    $("answerText").hidden = true;
+    $("answerButton").hidden = false;
+    $("editor").hidden = true;
+
+    $("boardScreen").hidden = true;
+    $("questionScreen").hidden = false;
+
+    roundArea.replaceChildren();
+    roundArea.hidden = false;
+
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Part A ---------- */
+
+  function showPartABoard() {
+    $("boardScreen").hidden = false;
+    $("questionScreen").hidden = true;
+    $("editor").hidden = true;
+    roundArea.hidden = true;
+    currentCard = null;
+
+    $("boardTitle").textContent = "A. 必答題";
+    $("boardHint").textContent =
+      "選擇題目組別後，按次序作答。每題 30 秒，答對加 10 分。";
+
+    $("groupButtons").replaceChildren();
+
+    const board = $("board");
+    board.replaceChildren();
+    board.className = "board list-board";
+
+    for (let setIndex = 0; setIndex < 4; setIndex++) {
+      const position = progress.aPosition[setIndex];
+
+      let label = "Set " + (setIndex + 1);
+
+      if (position >= 8) {
+        label += "\n已完成 8 / 8 題";
+      } else {
+        label += "\n繼續第 " + (position + 1) + " / 8 題";
+      }
+
+      const button = makeButton(label, "tile", () => {
+        openPartA(setIndex);
+      });
+
+      button.style.whiteSpace = "pre-line";
+
+      if (position >= 8) {
+        button.disabled = true;
+      }
+
+      board.appendChild(button);
+    }
+  }
+
+  function openPartA(setIndex) {
+    const position = progress.aPosition[setIndex];
+
+    if (position >= 8) {
+      alert("這一組已完成所有必答題。");
+      showBoard();
+      return;
+    }
+
+    const originalGroup = groupNames[setIndex];
+    const card = data.A[originalGroup][position];
+    const key = "A-" + originalGroup + "-" + position;
+
+    openBasicQuestion(
+      card,
+      key,
+      "Set " + (setIndex + 1) +
+      "｜第 " + (position + 1) + " / 8 題"
+    );
+
+    const status = document.createElement("div");
+    status.className = "round-status";
+
+    const timer = document.createElement("div");
+    timer.className = "timer-display";
+
+    const resultText = document.createElement("p");
+
+    const correctButton = makeButton(
+      "✅ 答對：+10 分",
+      "primary",
+      () => recordAResult(setIndex, position, true)
+    );
+
+    const wrongButton = makeButton(
+      "❌ 答錯：不加分",
+      "secondary",
+      () => recordAResult(setIndex, position, false)
+    );
+
+    const nextButton = makeButton(
+      "下一題 ➡️",
+      "secondary",
+      () => {
+        if (!progress.aResults[setIndex][position]) {
+          alert("請先記錄這一題答對或答錯。");
+          return;
+        }
+
+        stopTimer();
+        progress.aPosition[setIndex] = position + 1;
+        saveAll();
+
+        if (progress.aPosition[setIndex] >= 8) {
+          alert("Set " + (setIndex + 1) + " 已完成！");
+          showBoard();
+        } else {
+          openPartA(setIndex);
+        }
+      }
+    );
+
+    const result = progress.aResults[setIndex][position];
+
+    if (result) {
+      timer.textContent = "已完成";
+      resultText.textContent =
+        result === "correct" ? "已記錄：答對，加 10 分" : "已記錄：答錯";
+      correctButton.disabled = true;
+      wrongButton.disabled = true;
+    } else {
+      resultText.textContent = "請在作答後記錄結果。";
+    }
+
+    status.append(timer, resultText, correctButton, wrongButton, nextButton);
+    roundArea.appendChild(status);
+
+    if (!result) {
+      startTimer(timer);
+    }
+  }
+
+  function recordAResult(setIndex, position, correct) {
+    if (progress.aResults[setIndex][position]) {
+      return;
+    }
+
+    stopTimer();
+
+    progress.aResults[setIndex][position] =
+      correct ? "correct" : "wrong";
+
+    if (correct) {
+      scores[setIndex] += 10;
+    }
+
+    saveAll();
+    renderScores();
+
+    // Reopen the same question to display the recorded result.
+    openPartA(setIndex);
+    revealAnswer();
+  }
+
+  /* ---------- Part B ---------- */
+
+  function showPartBBoard() {
+    $("boardScreen").hidden = false;
+    $("questionScreen").hidden = true;
+    $("editor").hidden = true;
+    roundArea.hidden = true;
+    currentCard = null;
+
+    $("boardTitle").textContent = "B. 搶答題";
+    $("boardHint").textContent =
+      "按次序作答。每組每題可答一次；答對加 20 分。";
+
+    $("groupButtons").replaceChildren();
+
+    const board = $("board");
+    board.replaceChildren();
+    board.className = "board list-board";
+
+    const position = progress.bPosition;
+
+    const label = position >= data.B.length
+      ? "搶答題已全部完成"
+      : "開始／繼續第 " + (position + 1) + " / " + data.B.length + " 題";
+
+    const button = makeButton(label, "tile", openPartB);
+
+    if (position >= data.B.length) {
+      button.disabled = true;
+    }
+
+    board.appendChild(button);
+  }
+
+  function openPartB() {
+    const position = progress.bPosition;
+
+    if (position >= data.B.length) {
+      alert("搶答題已全部完成。");
+      showBoard();
+      return;
+    }
+
+    const card = data.B[position];
+    const key = "B-" + position;
+
+    openBasicQuestion(
+      card,
+      key,
+      "搶答題｜第 " + (position + 1) + " / " + data.B.length + " 題"
+    );
+
+    if (!progress.bAttempts[position]) {
+      progress.bAttempts[position] = {};
+    }
+
+    const attempts = progress.bAttempts[position];
+    const finished = !!progress.bFinished[position];
+
+    const status = document.createElement("div");
+    status.className = "round-status";
+
+    const instructions = document.createElement("p");
+
+    instructions.textContent = finished
+      ? "本題已結束。請顯示答案或前往下一題。"
+      : "請為搶答的組別記錄答對或答錯。每組本題只可答一次。";
+
+    status.appendChild(instructions);
+
+    const grid = document.createElement("div");
+    grid.className = "attempt-grid";
+
+    for (let teamIndex = 0; teamIndex < 4; teamIndex++) {
+      const teamBox = document.createElement("div");
+      teamBox.className = "attempt-team";
+
+      const heading = document.createElement("strong");
+      heading.textContent = "第 " + (teamIndex + 1) + " 組";
+
+      const result = document.createElement("div");
+      const previousAttempt = attempts[teamIndex];
+
+      if (previousAttempt === "correct") {
+        result.textContent = "已答對";
+      } else if (previousAttempt === "wrong") {
+        result.textContent = "已答錯";
+      } else {
+        result.textContent = "尚未作答";
+      }
+
+      const correctButton = makeButton(
+        "✅ 答對 +20",
+        "primary",
+        () => recordBAttempt(position, teamIndex, true)
+      );
+
+      const wrongButton = makeButton(
+        "❌ 答錯",
+        "secondary",
+        () => recordBAttempt(position, teamIndex, false)
+      );
+
+      if (finished || previousAttempt) {
+        correctButton.disabled = true;
+        wrongButton.disabled = true;
+      }
+
+      teamBox.append(heading, result, correctButton, wrongButton);
+      grid.appendChild(teamBox);
+    }
+
+    const nextButton = makeButton(
+      "下一題 ➡️",
+      "secondary",
+      () => {
+        if (!progress.bFinished[position]) {
+          const skip = confirm(
+            "這一題尚未答對。確定結束本題並前往下一題？"
+          );
+
+          if (!skip) return;
+        }
+
+        progress.bFinished[position] = true;
+        progress.bPosition = position + 1;
+        saveAll();
+
+        if (progress.bPosition >= data.B.length) {
+          alert("搶答題已全部完成！");
+          showBoard();
+        } else {
+          openPartB();
+        }
+      }
+    );
+
+    status.append(grid, nextButton);
+    roundArea.appendChild(status);
+  }
+
+  function recordBAttempt(position, teamIndex, correct) {
+    if (progress.bFinished[position]) return;
+
+    if (!progress.bAttempts[position]) {
+      progress.bAttempts[position] = {};
+    }
+
+    const attempts = progress.bAttempts[position];
+
+    if (attempts[teamIndex]) {
+      return;
+    }
+
+    attempts[teamIndex] = correct ? "correct" : "wrong";
+
+    if (correct) {
+      scores[teamIndex] += 20;
+      progress.bFinished[position] = true;
+    } else if (Object.keys(attempts).length >= 4) {
+      progress.bFinished[position] = true;
+    }
+
+    saveAll();
+    renderScores();
+    openPartB();
+
+    if (progress.bFinished[position]) {
+      revealAnswer();
+    }
+  }
+
+  /* ---------- Keep original Part C ---------- */
+
+  showBoard = function () {
+    stopTimer();
+
+    if (currentPart === "A") {
+      setNavigationHighlight();
+      showPartABoard();
+
+    } else if (currentPart === "B") {
+      setNavigationHighlight();
+      showPartBBoard();
+
+    } else {
+      roundArea.hidden = true;
+      oldShowBoard();
+    }
+  };
+
+  openQuestion = function (card, key, label) {
+    stopTimer();
+    roundArea.hidden = true;
+    oldOpenQuestion(card, key, label);
+  };
+
+  /* ---------- Reset A/B progress ---------- */
+
+  resetProgressButton.addEventListener("click", () => {
+    const ok = confirm(
+      "確定重設 Part A 及 Part B 的作答進度？\n\n" +
+      "A、B 的已選標記會清除，但題目內容、C 的標記及所有分數不會改變。"
+    );
+
+    if (!ok) return;
+
+    stopTimer();
+    progress = newProgress();
+
+    used = used.filter(key =>
+      !key.startsWith("A-") && !key.startsWith("B-")
+    );
+
+    saveAll();
+    showBoard();
+  });
+
+  /* ---------- Backup, including A/B progress ---------- */
+
+  function replaceElement(id) {
+    const oldElement = $(id);
+    const replacement = oldElement.cloneNode(true);
+    oldElement.replaceWith(replacement);
+    return replacement;
+  }
+
+  const exportButton = replaceElement("exportButton");
+  const importButton = replaceElement("importButton");
+  const importFile = replaceElement("importFile");
+
+  exportButton.addEventListener("click", () => {
+    const backup = {
+      version: 2,
+      data,
+      used,
+      scores,
+      progress
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "bokss-game-backup-v2.json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  importButton.addEventListener("click", () => {
+    importFile.click();
+  });
+
+  importFile.addEventListener("change", event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      try {
+        const backup = JSON.parse(reader.result);
+
+        if (!validData(backup.data)) {
+          throw new Error("Invalid data");
+        }
+
+        if (
+          backup.progress !== undefined &&
+          !validProgress(backup.progress)
+        ) {
+          throw new Error("Invalid progress");
+        }
+
+        const message = backup.progress
+          ? "匯入備份會取代目前題目、分數、已選標記及作答進度。繼續嗎？"
+          : "這是舊版備份，沒有 A、B 作答進度。匯入後進度會由頭開始，但會保留備份內的分數。繼續嗎？";
+
+        if (!confirm(message)) {
+          importFile.value = "";
+          return;
+        }
+
+        stopTimer();
+
+        data = backup.data;
+        used = Array.isArray(backup.used) ? backup.used : [];
+
+        scores =
+          Array.isArray(backup.scores) && backup.scores.length === 4
+            ? backup.scores.map(n => Number(n) || 0)
+            : [0, 0, 0, 0];
+
+        progress = backup.progress || newProgress();
+
+        saveAll();
+        renderScores();
+        showBoard();
+
+        alert("備份已匯入。");
+
+      } catch (error) {
+        alert("無法讀取備份，請選擇本遊戲下載的 JSON 備份檔。");
+      }
+
+      importFile.value = "";
+    };
+
+    reader.onerror = () => {
+      alert("無法讀取檔案。");
+      importFile.value = "";
+    };
+
+    reader.readAsText(file, "UTF-8");
+  });
+
+  renderScores();
+  showBoard();
+})();
+</script>
+<script>
+/*
+  「若」智力王大賽 layout and turn update
+
+  Requires:
+  1. Original game code
+  2. Previous Part A / Part B update
+
+  Paste this block after both existing scripts.
+*/
+
+(function () {
+  const stateKey = "bokss_quiz_layout_v3";
+  const oldProgressKey = "bokss_quiz_progress_v2";
+
+  const $id = id => document.getElementById(id);
+
+  const existingGroups = ["A組", "B組", "C組", "D組"];
+  const categories = ["服務", "時事", "Gen Z", "聖經"];
+  const levels = [50, 40, 30, 20, 10];
+
+  let timerId = null;
+  let deadline = null;
+
+  function emptyState() {
+    return {
+      aPosition: [0, 0, 0, 0],
+      aResults: [{}, {}, {}, {}],
+      aAssignments: [null, null, null, null],
+
+      bPosition: 0,
+      bAttempts: {},
+      bFinished: {},
+
+      cOrder: null,
+      cTurn: 0,
+      cPending: null
+    };
+  }
+
+  function isObject(value) {
+    return value && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function validState(value) {
+    if (!isObject(value)) return false;
+
+    const positionsOK =
+      Array.isArray(value.aPosition) &&
+      value.aPosition.length === 4 &&
+      value.aPosition.every(n =>
+        Number.isInteger(n) && n >= 0 && n <= 8
+      );
+
+    const resultsOK =
+      Array.isArray(value.aResults) &&
+      value.aResults.length === 4 &&
+      value.aResults.every(isObject);
+
+    const assignmentsOK =
+      Array.isArray(value.aAssignments) &&
+      value.aAssignments.length === 4 &&
+      value.aAssignments.every(n =>
+        n === null || (Number.isInteger(n) && n >= 0 && n <= 3)
+      );
+
+    const bOK =
+      Number.isInteger(value.bPosition) &&
+      value.bPosition >= 0 &&
+      value.bPosition <= 15 &&
+      isObject(value.bAttempts) &&
+      isObject(value.bFinished);
+
+    const orderOK =
+      value.cOrder === null ||
+      (
+        Array.isArray(value.cOrder) &&
+        value.cOrder.length === 4 &&
+        new Set(value.cOrder).size === 4 &&
+        value.cOrder.every(n =>
+          Number.isInteger(n) && n >= 0 && n <= 3
+        )
+      );
+
+    const turnOK =
+      Number.isInteger(value.cTurn) && value.cTurn >= 0;
+
+    const pendingOK =
+      value.cPending === null ||
+      (
+        isObject(value.cPending) &&
+        categories.includes(value.cPending.category) &&
+        levels.includes(value.cPending.points)
+      );
+
+    return positionsOK && resultsOK && assignmentsOK &&
+      bOK && orderOK && turnOK && pendingOK;
+  }
+
+  function migrateOldProgress(old) {
+    const result = emptyState();
+
+    if (
+      !old ||
+      !Array.isArray(old.aPosition) ||
+      !Array.isArray(old.aResults)
+    ) {
+      return result;
+    }
+
+    for (let i = 0; i < 4; i++) {
+      const position = old.aPosition[i];
+
+      if (Number.isInteger(position) && position >= 0 && position <= 8) {
+        result.aPosition[i] = position;
+      }
+
+      if (isObject(old.aResults[i])) {
+        result.aResults[i] = old.aResults[i];
+      }
+
+      /*
+        The previous version credited Set 1 to Group 1, etc.
+        Preserve that assignment for any set already scored.
+        Unplayed sets remain unassigned.
+      */
+      if (
+        result.aPosition[i] > 0 ||
+        Object.keys(result.aResults[i]).length > 0
+      ) {
+        result.aAssignments[i] = i;
+      }
+    }
+
+    if (
+      Number.isInteger(old.bPosition) &&
+      old.bPosition >= 0 &&
+      old.bPosition <= 15
+    ) {
+      result.bPosition = old.bPosition;
+    }
+
+    if (isObject(old.bAttempts)) {
+      result.bAttempts = old.bAttempts;
+    }
+
+    if (isObject(old.bFinished)) {
+      result.bFinished = old.bFinished;
+    }
+
+    return result;
+  }
+
+  let gameState = emptyState();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(stateKey));
+
+    if (validState(saved)) {
+      gameState = saved;
+    } else {
+      const old = JSON.parse(localStorage.getItem(oldProgressKey));
+      gameState = migrateOldProgress(old);
+    }
+  } catch (error) {
+    $id("storageWarning").hidden = false;
+  }
+
+  function saveEverything() {
+    persist();
+
+    try {
+      localStorage.setItem(stateKey, JSON.stringify(gameState));
+    } catch (error) {
+      $id("storageWarning").hidden = false;
+    }
+  }
+
+  function groupName(index) {
+    return "第 " + (index + 1) + " 組";
+  }
+
+  function button(text, className, handler) {
+    const element = document.createElement("button");
+    element.textContent = text;
+    element.className = className;
+    element.addEventListener("click", handler);
+    return element;
+  }
+
+  function replaceButton(id) {
+    const old = $id(id);
+    const replacement = old.cloneNode(true);
+    old.replaceWith(replacement);
+    return replacement;
+  }
+
+  function stopTimer() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+
+    deadline = null;
+  }
+
+  function startTimer(display) {
+    stopTimer();
+    deadline = Date.now() + 30000;
+
+    function update() {
+      const seconds = Math.max(
+        0,
+        Math.ceil((deadline - Date.now()) / 1000)
+      );
+
+      display.textContent = seconds > 0
+        ? "⏱ " + seconds + " 秒"
+        : "⏱ 時間到！";
+
+      display.classList.toggle("time-up", seconds === 0);
+
+      if (seconds === 0) {
+        stopTimer();
+      }
+    }
+
+    update();
+    timerId = setInterval(update, 200);
+  }
+
+  function revealAnswer() {
+    stopTimer();
+    $id("answerText").hidden = false;
+    $id("answerButton").hidden = true;
+  }
+
+  /* ---------- Layout ---------- */
+
+  const css = document.createElement("style");
+
+  css.textContent = `
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0 !important;
+      padding: 10px !important;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    body > h1 {
+      flex: 0 0 auto;
+      margin: 2px 0 8px !important;
+      font-size: clamp(1.5rem, 3vw, 2.5rem) !important;
+    }
+
+    .game-layout {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 12px;
+      text-align: center;
+    }
+
+    .game-sidebar {
+      min-height: 0;
+      overflow: auto;
+      padding: 10px;
+      border-radius: 14px;
+      background: #202a58;
+    }
+
+    .game-sidebar .nav {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+
+    .game-sidebar .nav button {
+      padding: 9px;
+    }
+
+    .game-sidebar .scoreboard {
+      margin: 0 0 10px;
+      padding: 10px;
+    }
+
+    .game-sidebar .score-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .game-sidebar .team {
+      padding: 6px;
+    }
+
+    .game-sidebar .score {
+      font-size: 1.5rem;
+      margin: 3px 0;
+    }
+
+    .game-sidebar .team button {
+      padding: 5px 9px;
+      margin: 1px;
+    }
+
+    .game-sidebar .note {
+      font-size: 0.8rem;
+      margin: 6px 0;
+    }
+
+    .game-sidebar details {
+      text-align: left;
+    }
+
+    .game-sidebar summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 8px;
+    }
+
+    .game-sidebar .controls {
+      display: grid;
+      gap: 6px;
+      margin: 6px 0;
+    }
+
+    .game-sidebar .controls button {
+      width: 100%;
+      padding: 8px;
+      font-size: 0.85rem;
+    }
+
+    .game-main {
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      margin: 0 !important;
+      padding: 4px 10px 12px;
+    }
+
+    .game-main h2 {
+      margin: 8px 0;
+    }
+
+    .game-main .panel {
+      margin: 4px auto;
+      padding: 18px;
+    }
+
+    .game-main .question {
+      margin: 14px 0;
+      font-size: clamp(1.2rem, 2.1vw, 2rem);
+      line-height: 1.35;
+    }
+
+    .game-main .answer {
+      margin: 12px 0;
+      font-size: clamp(1.05rem, 1.7vw, 1.5rem);
+    }
+
+    .game-main .controls {
+      margin: 10px 0;
+    }
+
+    .set-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .set-card, .turn-box, .round-box {
+      background: #394679;
+      border-radius: 12px;
+      padding: 14px;
+      line-height: 1.45;
+    }
+
+    .set-card h3 {
+      margin: 0 0 8px;
+    }
+
+    .set-card select,
+    .turn-box select {
+      padding: 8px;
+      border-radius: 8px;
+      border: 0;
+      font: inherit;
+      margin: 4px;
+    }
+
+    .set-card button {
+      margin-top: 8px;
+    }
+
+    .timer-box {
+      display: inline-block;
+      background: #ffe17a;
+      color: #202044;
+      border-radius: 10px;
+      padding: 8px 20px;
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    .timer-box.time-up {
+      background: #ffb7b7;
+    }
+
+    .attempts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .attempt {
+      background: #293464;
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    .attempt button {
+      margin: 3px;
+      padding: 8px;
+    }
+
+    .game-main button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .turn-box {
+      margin: 10px auto;
+    }
+
+    .turn-box p {
+      margin: 6px 0;
+    }
+
+    @media (max-width: 800px) {
+      .game-layout {
+        grid-template-columns: 190px minmax(0, 1fr);
+      }
+
+      .attempts {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+
+      .game-sidebar {
+        max-height: 38vh;
+      }
+
+      .game-sidebar .nav {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .game-sidebar .score-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .set-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  `;
+
+  document.head.appendChild(css);
+
+  document.title = "「若」智力王大賽";
+  document.querySelector("body > h1").textContent =
+    "🏆「若」智力王大賽 🏆";
+
+  // Hide the original introductory paragraphs.
+  document.querySelectorAll("body > p").forEach(element => {
+    if (element.id !== "storageWarning") {
+      element.hidden = true;
+    }
+  });
+
+  const layout = document.createElement("div");
+  layout.className = "game-layout";
+
+  const sidebar = document.createElement("aside");
+  sidebar.className = "game-sidebar";
+
+  const main = document.querySelector("main.container");
+  main.classList.add("game-main");
+
+  const nav = document.querySelector(".nav");
+  const scoreboard = document.querySelector(".scoreboard");
+  const topControls = $id("exportButton").parentElement;
+
+  const tools = document.createElement("details");
+  const toolsTitle = document.createElement("summary");
+  toolsTitle.textContent = "⚙️ 備份及重設";
+
+  tools.appendChild(toolsTitle);
+  tools.appendChild(topControls);
+
+  sidebar.appendChild(nav);
+  sidebar.appendChild(scoreboard);
+  sidebar.appendChild(tools);
+  sidebar.appendChild($id("storageWarning"));
+
+  layout.appendChild(sidebar);
+  layout.appendChild(main);
+  document.body.appendChild(layout);
+
+  // Use the round area created by the previous update.
+  const roundArea = $id("roundArea");
+
+  /* ---------- Scoreboard ---------- */
+
+  renderScores = function () {
+    const grid = $id("scoreGrid");
+    grid.replaceChildren();
+
+    for (let i = 0; i < 4; i++) {
+      const team = document.createElement("div");
+      team.className = "team";
+
+      const name = document.createElement("div");
+      name.className = "team-name";
+      name.textContent = groupName(i);
+
+      const score = document.createElement("div");
+      score.className = "score";
+      score.textContent = scores[i];
+
+      const minus = button("－", "", () => changeScore(i, -1));
+      const plus = button("＋", "", () => changeScore(i, 1));
+
+      team.append(name, score, minus, plus);
+      grid.appendChild(team);
+    }
+  };
+
+  function highlightPart() {
+    ["A", "B", "C"].forEach(part => {
+      $id("part" + part + "Button").classList.toggle(
+        "active",
+        currentPart === part
+      );
+    });
+  }
+
+  function prepareBoard(title, hint) {
+    stopTimer();
+    currentCard = null;
+
+    $id("boardScreen").hidden = false;
+    $id("questionScreen").hidden = true;
+    $id("editor").hidden = true;
+    roundArea.hidden = true;
+
+    $id("boardTitle").textContent = title;
+    $id("boardHint").textContent = hint;
+
+    $id("groupButtons").replaceChildren();
+    $id("board").replaceChildren();
+
+    highlightPart();
+    main.scrollTop = 0;
+  }
+
+  function showQuestion(card, key, title) {
+    stopTimer();
+
+    currentCard = card;
+    currentKey = key;
+
+    if (!used.includes(key)) {
+      used.push(key);
+    }
+
+    saveEverything();
+
+    $id("questionTitle").textContent = title;
+    $id("questionText").textContent = card.q;
+    $id("answerText").textContent = "答案：\n" + card.a;
+
+    $id("answerText").hidden = true;
+    $id("answerButton").hidden = false;
+    $id("editor").hidden = true;
+
+    $id("boardScreen").hidden = true;
+    $id("questionScreen").hidden = false;
+
+    roundArea.replaceChildren();
+    roundArea.hidden = false;
+
+    main.scrollTop = 0;
+  }
+
+  /* ---------- Part A: choose group for each set ---------- */
+
+  function showABoard() {
+    prepareBoard(
+      "A. 必答題",
+      "先為每個 Set 選擇作答組別。每組只可選一個 Set；答對加 10 分。"
+    );
+
+    const board = $id("board");
+    board.className = "set-grid";
+
+    for (let setIndex = 0; setIndex < 4; setIndex++) {
+      const card = document.createElement("div");
+      card.className = "set-card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = "Set " + (setIndex + 1);
+
+      const progressText = document.createElement("p");
+      const position = gameState.aPosition[setIndex];
+
+      progressText.textContent = position >= 8
+        ? "已完成 8 / 8 題"
+        : "下一題：第 " + (position + 1) + " / 8 題";
+
+      const label = document.createElement("label");
+      label.textContent = "作答組別：";
+
+      const select = document.createElement("select");
+
+      const empty = document.createElement("option");
+      empty.value = "";
+      empty.textContent = "請選擇";
+      select.appendChild(empty);
+
+      for (let teamIndex = 0; teamIndex < 4; teamIndex++) {
+        const option = document.createElement("option");
+        option.value = String(teamIndex);
+        option.textContent = groupName(teamIndex);
+
+        if (gameState.aAssignments[setIndex] === teamIndex) {
+          option.selected = true;
+        }
+
+        select.appendChild(option);
+      }
+
+      const alreadyScored =
+        Object.keys(gameState.aResults[setIndex]).length > 0;
+
+      if (alreadyScored) {
+        select.disabled = true;
+      }
+
+      select.addEventListener("change", () => {
+        if (select.value === "") {
+          gameState.aAssignments[setIndex] = null;
+          saveEverything();
+          return;
+        }
+
+        const selectedTeam = Number(select.value);
+
+        const usedByAnotherSet = gameState.aAssignments.some(
+          (team, otherSet) =>
+            otherSet !== setIndex && team === selectedTeam
+        );
+
+        if (usedByAnotherSet) {
+          alert("這一組已選擇另一個 Set。請選擇其他組別。");
+          select.value =
+            gameState.aAssignments[setIndex] === null
+              ? ""
+              : String(gameState.aAssignments[setIndex]);
+          return;
+        }
+
+        gameState.aAssignments[setIndex] = selectedTeam;
+        saveEverything();
+      });
+
+      label.appendChild(select);
+
+      const start = button(
+        position >= 8 ? "已完成" : "開始／繼續",
+        "primary",
+        () => {
+          if (gameState.aAssignments[setIndex] === null) {
+            alert("請先選擇作答組別。");
+            return;
+          }
+
+          openA(setIndex);
+        }
+      );
+
+      if (position >= 8) {
+        start.disabled = true;
+      }
+
+      card.append(heading, progressText, label, document.createElement("br"), start);
+
+      if (alreadyScored) {
+        const note = document.createElement("p");
+        note.className = "note";
+        note.textContent = "已有評分紀錄，組別已鎖定。";
+        card.appendChild(note);
+      }
+
+      board.appendChild(card);
+    }
+  }
+
+  function openA(setIndex) {
+    const position = gameState.aPosition[setIndex];
+    const teamIndex = gameState.aAssignments[setIndex];
+
+    if (position >= 8 || teamIndex === null) {
+      showABoard();
+      return;
+    }
+
+    const oldGroup = existingGroups[setIndex];
+    const card = data.A[oldGroup][position];
+    const key = "A-" + oldGroup + "-" + position;
+
+    showQuestion(
+      card,
+      key,
+      "Set " + (setIndex + 1) +
+      "｜" + groupName(teamIndex) +
+      "｜第 " + (position + 1) + " / 8 題"
+    );
+
+    const box = document.createElement("div");
+    box.className = "round-box";
+
+    const timer = document.createElement("div");
+    timer.className = "timer-box";
+
+    const status = document.createElement("p");
+    const previous = gameState.aResults[setIndex][position];
+
+    const correct = button("✅ 答對 +10 分", "primary", () => {
+      recordA(setIndex, position, true);
+    });
+
+    const wrong = button("❌ 答錯", "secondary", () => {
+      recordA(setIndex, position, false);
+    });
+
+    const next = button("下一題 ➡️", "secondary", () => {
+      if (!gameState.aResults[setIndex][position]) {
+        alert("請先記錄答對或答錯。");
+        return;
+      }
+
+      stopTimer();
+      gameState.aPosition[setIndex] = position + 1;
+      saveEverything();
+
+      if (gameState.aPosition[setIndex] >= 8) {
+        alert("Set " + (setIndex + 1) + " 已完成！");
+        showABoard();
+      } else {
+        openA(setIndex);
+      }
+    });
+
+    if (previous) {
+      timer.textContent = "已完成";
+      status.textContent = previous === "correct"
+        ? "已記錄：答對，加 10 分"
+        : "已記錄：答錯";
+      correct.disabled = true;
+      wrong.disabled = true;
+    } else {
+      status.textContent = "請於作答後記錄結果。";
+    }
+
+    box.append(timer, status, correct, wrong, next);
+    roundArea.appendChild(box);
+
+    if (!previous) {
+      startTimer(timer);
+    } else {
+      revealAnswer();
+    }
+  }
+
+  function recordA(setIndex, position, correct) {
+    if (gameState.aResults[setIndex][position]) return;
+
+    const teamIndex = gameState.aAssignments[setIndex];
+
+    gameState.aResults[setIndex][position] =
+      correct ? "correct" : "wrong";
+
+    if (correct) {
+      scores[teamIndex] += 10;
+    }
+
+    stopTimer();
+    saveEverything();
+    renderScores();
+    openA(setIndex);
+  }
+
+  /* ---------- Part B ---------- */
+
+  function showBBoard() {
+    prepareBoard(
+      "B. 搶答題",
+      "題目按次序出現。每組每題可答一次；答對加 20 分。"
+    );
+
+    const board = $id("board");
+    board.className = "board list-board";
+
+    const position = gameState.bPosition;
+
+    const start = button(
+      position >= data.B.length
+        ? "搶答題已全部完成"
+        : "開始／繼續第 " + (position + 1) + " / " +
+          data.B.length + " 題",
+      "tile",
+      openB
+    );
+
+    if (position >= data.B.length) {
+      start.disabled = true;
+    }
+
+    board.appendChild(start);
+  }
+
+  function openB() {
+    const position = gameState.bPosition;
+
+    if (position >= data.B.length) {
+      showBBoard();
+      return;
+    }
+
+    const card = data.B[position];
+
+    showQuestion(
+      card,
+      "B-" + position,
+      "搶答題｜第 " + (position + 1) + " / " +
+      data.B.length + " 題"
+    );
+
+    if (!gameState.bAttempts[position]) {
+      gameState.bAttempts[position] = {};
+    }
+
+    const attempts = gameState.bAttempts[position];
+    const finished = !!gameState.bFinished[position];
+
+    const box = document.createElement("div");
+    box.className = "round-box";
+
+    const message = document.createElement("p");
+    message.textContent = finished
+      ? "本題已結束。"
+      : "請記錄搶答組別的結果；每組本題只可答一次。";
+
+    const grid = document.createElement("div");
+    grid.className = "attempts";
+
+    for (let teamIndex = 0; teamIndex < 4; teamIndex++) {
+      const team = document.createElement("div");
+      team.className = "attempt";
+
+      const heading = document.createElement("strong");
+      heading.textContent = groupName(teamIndex);
+
+      const result = document.createElement("p");
+      result.textContent =
+        attempts[teamIndex] === "correct" ? "已答對" :
+        attempts[teamIndex] === "wrong" ? "已答錯" :
+        "尚未作答";
+
+      const correct = button("✅ +20", "primary", () => {
+        recordB(position, teamIndex, true);
+      });
+
+      const wrong = button("❌ 答錯", "secondary", () => {
+        recordB(position, teamIndex, false);
+      });
+
+      if (finished || attempts[teamIndex]) {
+        correct.disabled = true;
+        wrong.disabled = true;
+      }
+
+      team.append(heading, result, correct, wrong);
+      grid.appendChild(team);
+    }
+
+    const next = button("下一題 ➡️", "secondary", () => {
+      if (!gameState.bFinished[position]) {
+        if (!confirm("這題尚未答對。確定結束本題並前往下一題？")) {
+          return;
+        }
+      }
+
+      gameState.bFinished[position] = true;
+      gameState.bPosition = position + 1;
+      saveEverything();
+
+      if (gameState.bPosition >= data.B.length) {
+        alert("搶答題已全部完成！");
+        showBBoard();
+      } else {
+        openB();
+      }
+    });
+
+    box.append(message, grid, next);
+    roundArea.appendChild(box);
+
+    if (finished) {
+      revealAnswer();
+    }
+  }
+
+  function recordB(position, teamIndex, correct) {
+    if (gameState.bFinished[position]) return;
+
+    const attempts = gameState.bAttempts[position];
+
+    if (attempts[teamIndex]) return;
+
+    attempts[teamIndex] = correct ? "correct" : "wrong";
+
+    if (correct) {
+      scores[teamIndex] += 20;
+      gameState.bFinished[position] = true;
+    } else if (Object.keys(attempts).length >= 4) {
+      gameState.bFinished[position] = true;
+    }
+
+    saveEverything();
+    renderScores();
+    openB();
+  }
+
+  /* ---------- Part C: fixed turn order ---------- */
+
+  function suggestedOrder() {
+    return [0, 1, 2, 3].sort((a, b) => {
+      if (scores[a] !== scores[b]) {
+        return scores[a] - scores[b];
+      }
+
+      return a - b;
+    });
+  }
+
+  function cTeam() {
+    if (!gameState.cOrder) return null;
+    return gameState.cOrder[gameState.cTurn % 4];
+  }
+
+  function showCSetup() {
+    prepareBoard(
+      "C. 選題環節",
+      "請確認選題次序。預設由分數最低開始；同分時可自行調整。"
+    );
+
+    const board = $id("board");
+    board.className = "";
+
+    const box = document.createElement("div");
+    box.className = "turn-box";
+
+    const proposed = suggestedOrder();
+    const selects = [];
+
+    const explanation = document.createElement("p");
+    explanation.textContent =
+      "次序確認後會固定輪流，不會因 Part C 加分而重新排序。";
+
+    box.appendChild(explanation);
+
+    for (let position = 0; position < 4; position++) {
+      const row = document.createElement("div");
+      const label = document.createElement("label");
+      label.textContent = "第 " + (position + 1) + " 個選題：";
+
+      const select = document.createElement("select");
+
+      for (let teamIndex = 0; teamIndex < 4; teamIndex++) {
+        const option = document.createElement("option");
+        option.value = String(teamIndex);
+        option.textContent =
+          groupName(teamIndex) + "（" + scores[teamIndex] + " 分）";
+
+        if (teamIndex === proposed[position]) {
+          option.selected = true;
+        }
+
+        select.appendChild(option);
+      }
+
+      selects.push(select);
+      label.appendChild(select);
+      row.appendChild(label);
+      box.appendChild(row);
+    }
+
+    const confirmOrder = button("✅ 確認次序，開始選題", "primary", () => {
+      const order = selects.map(select => Number(select.value));
+
+      if (new Set(order).size !== 4) {
+        alert("每組必須出現一次，請重新選擇。");
+        return;
+      }
+
+      gameState.cOrder = order;
+      gameState.cTurn = 0;
+      gameState.cPending = null;
+
+      saveEverything();
+      showCBoard();
+    });
+
+    box.appendChild(confirmOrder);
+    board.appendChild(box);
+  }
+
+  function showCBoard() {
+    if (!gameState.cOrder) {
+      showCSetup();
+      return;
+    }
+
+    prepareBoard(
+      "C. 選題環節",
+      "分數由主持人在左側計分板手動加減。"
+    );
+
+    const groupArea = $id("groupButtons");
+
+    const turnBox = document.createElement("div");
+    turnBox.className = "turn-box";
+
+    const orderText = gameState.cOrder
+      .map(index => groupName(index))
+      .join(" → ");
+
+    const current = document.createElement("strong");
+    current.textContent = "🎯 現在輪到：" + groupName(cTeam());
+
+    const order = document.createElement("p");
+    order.textContent = "選題次序：" + orderText;
+
+    turnBox.append(current, order);
+
+    if (gameState.cPending) {
+      const pending = document.createElement("p");
+      pending.textContent = "這一組已有一條未完成的題目。";
+
+      const reopen = button("繼續該題", "primary", () => {
+        openC(gameState.cPending.category, gameState.cPending.points);
+      });
+
+      turnBox.append(pending, reopen);
+    }
+
+    const resetOrder = button("重新設定選題次序", "secondary", () => {
+      if (gameState.cPending) {
+        alert("請先完成目前的題目。");
+        return;
+      }
+
+      if (!confirm(
+        "重新設定會由第一個選題組別開始。已選題目及分數不會改變。繼續嗎？"
+      )) {
+        return;
+      }
+
+      gameState.cOrder = null;
+      gameState.cTurn = 0;
+      saveEverything();
+      showCSetup();
+    });
+
+    turnBox.appendChild(resetOrder);
+    groupArea.appendChild(turnBox);
+
+    const board = $id("board");
+    board.className = "board choice-board";
+
+    categories.forEach(category => {
+      const heading = document.createElement("div");
+      heading.className = "category";
+      heading.textContent = category;
+      board.appendChild(heading);
+    });
+
+    levels.forEach(points => {
+      categories.forEach(category => {
+        const card = data.C[category].find(item => item.points === points);
+        const key = "C-" + category + "-" + points;
+
+        if (!card) {
+          const empty = document.createElement("div");
+          board.appendChild(empty);
+          return;
+        }
+
+        const selected = used.includes(key);
+
+        const tile = button(
+          selected ? "已選 ✓" : "+" + points,
+          "tile",
+          () => openC(category, points)
+        );
+
+        if (selected) {
+          tile.classList.add("used");
+          tile.disabled = true;
+        }
+
+        if (/待補充|待修改|待核實/.test(card.q + card.a)) {
+          tile.classList.add("pending");
+        }
+
+        if (gameState.cPending) {
+          tile.disabled = true;
+        }
+
+        board.appendChild(tile);
+      });
+    });
+  }
+
+  function openC(category, points) {
+    if (!gameState.cOrder) {
+      showCSetup();
+      return;
+    }
+
+    const pending = gameState.cPending;
+
+    if (
+      pending &&
+      (pending.category !== category || pending.points !== points)
+    ) {
+      alert("請先完成目前的題目。");
+      return;
+    }
+
+    const card = data.C[category].find(item => item.points === points);
+    if (!card) return;
+
+    const key = "C-" + category + "-" + points;
+
+    if (!pending && used.includes(key)) {
+      alert("這條題目已選過。");
+      return;
+    }
+
+    if (!pending) {
+      gameState.cPending = { category, points };
+    }
+
+    showQuestion(
+      card,
+      key,
+      groupName(cTeam()) + "｜" + category + "　+" + points + " 分"
+    );
+
+    const box = document.createElement("div");
+    box.className = "round-box";
+
+    const note = document.createElement("p");
+    note.textContent =
+      "請按遊戲規則在左側手動加分；完成後按下方按鈕。";
+
+    const finish = button("完成本題，下一組 ➡️", "primary", () => {
+      if (!confirm("確定完成本題，並輪到下一組選題？")) {
+        return;
+      }
+
+      gameState.cPending = null;
+      gameState.cTurn += 1;
+      saveEverything();
+      showCBoard();
+    });
+
+    box.append(note, finish);
+    roundArea.appendChild(box);
+  }
+
+  /* ---------- Navigation ---------- */
+
+  showBoard = function () {
+    stopTimer();
+
+    if (currentPart === "A") {
+      showABoard();
+    } else if (currentPart === "B") {
+      showBBoard();
+    } else {
+      showCBoard();
+    }
+  };
+
+  const partAButton = replaceButton("partAButton");
+  const partBButton = replaceButton("partBButton");
+  const partCButton = replaceButton("partCButton");
+
+  partAButton.addEventListener("click", () => {
+    currentPart = "A";
+    showBoard();
+  });
+
+  partBButton.addEventListener("click", () => {
+    currentPart = "B";
+    showBoard();
+  });
+
+  partCButton.addEventListener("click", () => {
+    currentPart = "C";
+    showBoard();
+  });
+
+  const answerButton = replaceButton("answerButton");
+  answerButton.addEventListener("click", revealAnswer);
+
+  const backButton = replaceButton("backButton");
+  backButton.addEventListener("click", showBoard);
+
+  /* ---------- Reset controls ---------- */
+
+  const resetAB = replaceButton("resetProgressButton");
+
+  resetAB.addEventListener("click", () => {
+    if (!confirm(
+      "重設 A、B 的作答進度及 Set／組別配對？\n\n" +
+      "題目、Part C 進度及所有分數不會改變。"
+    )) {
+      return;
+    }
+
+    stopTimer();
+
+    gameState.aPosition = [0, 0, 0, 0];
+    gameState.aResults = [{}, {}, {}, {}];
+    gameState.aAssignments = [null, null, null, null];
+    gameState.bPosition = 0;
+    gameState.bAttempts = {};
+    gameState.bFinished = {};
+
+    used = used.filter(key =>
+      !key.startsWith("A-") && !key.startsWith("B-")
+    );
+
+    saveEverything();
+    showBoard();
+  });
+
+  const resetUsed = replaceButton("resetUsedButton");
+  resetUsed.textContent = "🔄 重設 Part C 選題板";
+
+  resetUsed.addEventListener("click", () => {
+    if (!confirm(
+      "重設 Part C 的已選題目及選題次序？\n\n" +
+      "題目內容及所有分數不會改變。"
+    )) {
+      return;
+    }
+
+    used = used.filter(key => !key.startsWith("C-"));
+    gameState.cOrder = null;
+    gameState.cTurn = 0;
+    gameState.cPending = null;
+
+    saveEverything();
+    showBoard();
+  });
+
+  /* ---------- Backup and restore ---------- */
+
+  const exportButton = replaceButton("exportButton");
+  const importButton = replaceButton("importButton");
+  const importFile = replaceButton("importFile");
+
+  exportButton.addEventListener("click", () => {
+    const backup = {
+      version: 3,
+      data,
+      used,
+      scores,
+      gameState
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "bokss-game-backup-v3.json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  importButton.addEventListener("click", () => {
+    importFile.click();
+  });
+
+  importFile.addEventListener("change", event => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      try {
+        const backup = JSON.parse(reader.result);
+
+        if (!validData(backup.data)) {
+          throw new Error("Invalid question data");
+        }
+
+        let importedState;
+
+        if (backup.version === 3) {
+          if (!validState(backup.gameState)) {
+            throw new Error("Invalid game state");
+          }
+
+          importedState = backup.gameState;
+        } else if (backup.progress) {
+          importedState = migrateOldProgress(backup.progress);
+        } else {
+          importedState = emptyState();
+        }
+
+        const message = backup.version === 3
+          ? "匯入會取代目前題目、分數及進度。繼續嗎？"
+          : "這是舊版備份。會匯入題目及分數；選題次序需要重新設定。繼續嗎？";
+
+        if (!confirm(message)) {
+          importFile.value = "";
+          return;
+        }
+
+        stopTimer();
+
+        data = backup.data;
+        used = Array.isArray(backup.used) ? backup.used : [];
+
+        scores =
+          Array.isArray(backup.scores) && backup.scores.length === 4
+            ? backup.scores.map(value => Number(value) || 0)
+            : [0, 0, 0, 0];
+
+        gameState = importedState;
+
+        saveEverything();
+        renderScores();
+        showBoard();
+
+        alert("備份已匯入。");
+
+      } catch (error) {
+        alert("無法讀取備份，請選擇本遊戲下載的 JSON 備份檔。");
+      }
+
+      importFile.value = "";
+    };
+
+    reader.onerror = () => {
+      alert("無法讀取檔案。");
+      importFile.value = "";
+    };
+
+    reader.readAsText(file, "UTF-8");
+  });
+
+/* ==============================================
+     UPDATE: reset each part, undo, Part C scoring
+     Install inside the last script, above:
+     renderScores();
+     showBoard();
+     ============================================== */
+
+  const undoHistory = [];
+  const maxUndoSteps = 30;
+
+  function copyValue(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  /*
+    Points earned after installing this update.
+    Stored inside gameState, so they are included in v3 backups.
+  */
+  function ensurePointLedger() {
+    if (!gameState.pointLedger) {
+      gameState.pointLedger = {
+        A: [0, 0, 0, 0],
+        B: [0, 0, 0, 0],
+        C: [0, 0, 0, 0]
+      };
+    }
+
+    ["A", "B", "C"].forEach(part => {
+      const list = gameState.pointLedger[part];
+
+      if (
+        !Array.isArray(list) ||
+        list.length !== 4 ||
+        !list.every(Number.isFinite)
+      ) {
+        gameState.pointLedger[part] = [0, 0, 0, 0];
+      }
+    });
+  }
+
+  function rememberAction(description) {
+    undoHistory.push({
+      description,
+      scores: copyValue(scores),
+      used: copyValue(used),
+      gameState: copyValue(gameState)
+    });
+
+    if (undoHistory.length > maxUndoSteps) {
+      undoHistory.shift();
+    }
+
+    updateUndoButton();
+  }
+
+  function undoLastAction() {
+    if (undoHistory.length === 0) {
+      alert("暫時沒有可以復原的操作。");
+      return;
+    }
+
+    const previous = undoHistory[undoHistory.length - 1];
+
+    if (!confirm("復原上一個操作？\n\n" + previous.description)) {
+      return;
+    }
+
+    undoHistory.pop();
+
+    stopTimer();
+
+    scores = copyValue(previous.scores);
+    used = copyValue(previous.used);
+    gameState = copyValue(previous.gameState);
+
+    ensurePointLedger();
+    saveEverything();
+    renderScores();
+    showBoard();
+    updateUndoButton();
+  }
+
+  function updateUndoButton() {
+    if (!undoButton) return;
+
+    undoButton.disabled = undoHistory.length === 0;
+
+    if (undoHistory.length === 0) {
+      undoButton.textContent = "↶ 復原";
+    } else {
+      undoButton.textContent =
+        "↶ 復原（" + undoHistory.length + "）";
+    }
+  }
+
+  /* ---------- Centre the main game area ---------- */
+
+  const centreStyle = document.createElement("style");
+
+  centreStyle.textContent = `
+    .game-layout {
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    .game-main {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+    }
+
+    #boardScreen,
+    #questionScreen {
+      width: 100%;
+      max-width: 1050px;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    #board {
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #questionText,
+    #answerText,
+    #questionTitle {
+      text-align: center;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .quick-actions button {
+      padding: 8px 5px;
+      font-size: 0.85rem;
+    }
+
+    .reset-section {
+      margin: 8px 0;
+      padding: 8px;
+      background: #293464;
+      border-radius: 10px;
+    }
+
+    .reset-section strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .reset-section button {
+      display: block;
+      width: 100%;
+      margin: 5px 0;
+      padding: 8px;
+      font-size: 0.85rem;
+    }
+
+    .c-score-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 800px) {
+      .game-layout {
+        grid-template-columns: 190px minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  `;
+
+  document.head.appendChild(centreStyle);
+
+  /* ---------- Add visible undo button ---------- */
+
+  const quickActions = document.createElement("div");
+  quickActions.className = "quick-actions";
+
+  const undoButton = button("↶ 復原", "secondary", undoLastAction);
+
+  const returnButton = button("⬅️ 返回", "secondary", () => {
+    showBoard();
+  });
+
+  quickActions.append(undoButton, returnButton);
+
+  // Put these below the three Part buttons.
+  sidebar.insertBefore(quickActions, scoreboard);
+
+  updateUndoButton();
+
+  /* ---------- Track Part A and B automatic points ---------- */
+
+  const originalRecordA = recordA;
+
+  recordA = function (setIndex, position, correct) {
+    ensurePointLedger();
+
+    if (gameState.aResults[setIndex][position]) {
+      return;
+    }
+
+    const teamIndex = gameState.aAssignments[setIndex];
+
+    rememberAction(
+      "Part A：Set " + (setIndex + 1) +
+      "，第 " + (position + 1) + " 題"
+    );
+
+    originalRecordA(setIndex, position, correct);
+
+    if (correct) {
+      gameState.pointLedger.A[teamIndex] += 10;
+    }
+
+    saveEverything();
+  };
+
+  const originalRecordB = recordB;
+
+  recordB = function (position, teamIndex, correct) {
+    ensurePointLedger();
+
+    if (gameState.bFinished[position]) {
+      return;
+    }
+
+    const attempts = gameState.bAttempts[position] || {};
+
+    if (attempts[teamIndex]) {
+      return;
+    }
+
+    rememberAction(
+      "Part B：第 " + (position + 1) +
+      " 題，第 " + (teamIndex + 1) + " 組"
+    );
+
+    originalRecordB(position, teamIndex, correct);
+
+    if (correct) {
+      gameState.pointLedger.B[teamIndex] += 20;
+    }
+
+    saveEverything();
+  };
+
+  /* ---------- Track manual scoreboard changes ---------- */
+
+  const originalChangeScore = changeScore;
+
+  changeScore = function (index, direction) {
+    const step = Number($id("scoreStep").value);
+
+    if (!Number.isFinite(step) || step <= 0) {
+      alert("請輸入大於零的加減分數。");
+      return;
+    }
+
+    rememberAction(
+      "手動調整第 " + (index + 1) + " 組分數"
+    );
+
+    originalChangeScore(index, direction);
+  };
+
+  /* ---------- Part C: automatic scoring ---------- */
+
+  const originalOpenC = openC;
+
+  openC = function (category, points) {
+    ensurePointLedger();
+
+    // The existing function checks the selected question and turn.
+    originalOpenC(category, points);
+
+    const pending = gameState.cPending;
+
+    if (
+      !pending ||
+      pending.category !== category ||
+      pending.points !== points ||
+      $id("questionScreen").hidden
+    ) {
+      return;
+    }
+
+    const teamIndex = cTeam();
+
+    // Replace the previous manual-scoring box.
+    roundArea.replaceChildren();
+    roundArea.hidden = false;
+
+    const box = document.createElement("div");
+    box.className = "round-box";
+
+    const note = document.createElement("p");
+    note.textContent =
+      "由 " + groupName(teamIndex) + " 作答。請記錄結果：";
+
+    const controls = document.createElement("div");
+    controls.className = "c-score-buttons";
+
+    const correctButton = button(
+      "✅ 答對：+" + points + " 分",
+      "primary",
+      () => finishCQuestion(category, points, true)
+    );
+
+    const wrongButton = button(
+      "❌ 答錯：不加分",
+      "secondary",
+      () => finishCQuestion(category, points, false)
+    );
+
+    controls.append(correctButton, wrongButton);
+
+    const hint = document.createElement("p");
+    hint.className = "note";
+    hint.textContent =
+      "記錄結果後會自動返回選題板，輪到下一組。";
+
+    box.append(note, controls, hint);
+    roundArea.appendChild(box);
+  };
+
+  function finishCQuestion(category, points, correct) {
+    const pending = gameState.cPending;
+
+    if (
+      !pending ||
+      pending.category !== category ||
+      pending.points !== points
+    ) {
+      alert("目前沒有可評分的題目。");
+      return;
+    }
+
+    const teamIndex = cTeam();
+
+    const message = correct
+      ? groupName(teamIndex) + " 答對，加 " + points + " 分？"
+      : groupName(teamIndex) + " 答錯，不加分？";
+
+    if (!confirm(message)) {
+      return;
+    }
+
+    ensurePointLedger();
+
+    rememberAction(
+      "Part C：" + groupName(teamIndex) +
+      "，" + category + " " + points + " 分題"
+    );
+
+    if (correct) {
+      scores[teamIndex] += points;
+      gameState.pointLedger.C[teamIndex] += points;
+    }
+
+    gameState.cPending = null;
+    gameState.cTurn += 1;
+
+    saveEverything();
+    renderScores();
+    showCBoard();
+  }
+
+  /* ---------- Reset each part ---------- */
+
+  function resetOnePart(part) {
+    ensurePointLedger();
+
+    if (!confirm(
+      "確定重設 Part " + part + " 的題目進度？\n\n" +
+      "題目文字和答案不會被刪除。"
+    )) {
+      return;
+    }
+
+    const recordedPoints = gameState.pointLedger[part];
+    const hasRecordedPoints = recordedPoints.some(value => value !== 0);
+
+    let removePoints = false;
+
+    if (hasRecordedPoints) {
+      removePoints = confirm(
+        "同時移除 Part " + part + " 已記錄的自動得分？\n\n" +
+        "按「確定」：移除本部分的自動得分。\n" +
+        "按「取消」：保留目前總分，只重設題目。"
+      );
+    }
+
+    rememberAction("重設 Part " + part);
+
+    if (removePoints) {
+      for (let i = 0; i < 4; i++) {
+        scores[i] -= recordedPoints[i];
+      }
+    }
+
+    /*
+      After resetting, start a fresh ledger for this part.
+      Retained points remain in the total as existing points.
+    */
+    gameState.pointLedger[part] = [0, 0, 0, 0];
+
+    if (part === "A") {
+      gameState.aPosition = [0, 0, 0, 0];
+      gameState.aResults = [{}, {}, {}, {}];
+      gameState.aAssignments = [null, null, null, null];
+
+      used = used.filter(key => !key.startsWith("A-"));
+    }
+
+    if (part === "B") {
+      gameState.bPosition = 0;
+      gameState.bAttempts = {};
+      gameState.bFinished = {};
+
+      used = used.filter(key => !key.startsWith("B-"));
+    }
+
+    if (part === "C") {
+      gameState.cOrder = null;
+      gameState.cTurn = 0;
+      gameState.cPending = null;
+
+      used = used.filter(key => !key.startsWith("C-"));
+    }
+
+    stopTimer();
+    saveEverything();
+    renderScores();
+    showBoard();
+
+    alert("Part " + part + " 已重設。");
+  }
+
+  function resetAllScores() {
+    if (!confirm(
+      "確定將四組總分全部歸零？\n\n" +
+      "題目進度和題目內容不會改變。"
+    )) {
+      return;
+    }
+
+    ensurePointLedger();
+    rememberAction("全部分數歸零");
+
+    scores = [0, 0, 0, 0];
+
+    gameState.pointLedger = {
+      A: [0, 0, 0, 0],
+      B: [0, 0, 0, 0],
+      C: [0, 0, 0, 0]
+    };
+
+    saveEverything();
+    renderScores();
+    showBoard();
+  }
+
+  /*
+    Hide the older reset controls. The new controls below
+    replace them with separate resets for A, B and C.
+  */
+  [
+    "resetUsedButton",
+    "resetScoresButton",
+    "resetProgressButton"
+  ].forEach(id => {
+    const element = $id(id);
+
+    if (element) {
+      element.hidden = true;
+    }
+  });
+
+  const resetSection = document.createElement("div");
+  resetSection.className = "reset-section";
+
+  const resetTitle = document.createElement("strong");
+  resetTitle.textContent = "🔄 分部分重設";
+
+  resetSection.appendChild(resetTitle);
+
+  resetSection.appendChild(
+    button("重設 Part A 必答題", "secondary", () => resetOnePart("A"))
+  );
+
+  resetSection.appendChild(
+    button("重設 Part B 搶答題", "secondary", () => resetOnePart("B"))
+  );
+
+  resetSection.appendChild(
+    button("重設 Part C 選題環節", "secondary", () => resetOnePart("C"))
+  );
+
+  resetSection.appendChild(
+    button("全部分數歸零", "danger", resetAllScores)
+  );
+
+  tools.appendChild(resetSection);
+
+  /*
+    Clarify the scoreboard instruction.
+  */
+  const scoreNotes = scoreboard.querySelectorAll(".note");
+
+  if (scoreNotes.length > 0) {
+    scoreNotes[0].textContent =
+      "A、B、C 答對會自動加分；亦可手動調整。";
+  }
+
+  ensurePointLedger();
+  saveEverything();
+
+  renderScores();
+  showBoard();
+})();
+</script>
+<script>
+/* Photo upload and mobile layout update */
+
+(function () {
+  const questionScreen = document.getElementById("questionScreen");
+  const questionText = document.getElementById("questionText");
+  const editor = document.getElementById("editor");
+  const editButton = document.getElementById("editButton");
+
+  if (!questionScreen || !questionText || !editor || !editButton) {
+    alert("找不到題目編輯器，未能載入圖片功能。");
+    return;
+  }
+
+  /* ---------- Styles ---------- */
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    .question-photo {
+      display: block;
+      max-width: min(100%, 720px);
+      max-height: 42vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      margin: 12px auto;
+      border-radius: 10px;
+      background: white;
+    }
+
+    .photo-editor {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #293464;
+      text-align: left;
+    }
+
+    .photo-editor input {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      color: white;
+    }
+
+    .photo-editor button {
+      margin: 5px 5px 5px 0;
+    }
+
+    .photo-status {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #dce3ff;
+    }
+
+    @media (max-width: 600px) {
+      html, body {
+        height: auto !important;
+        min-height: 100%;
+      }
+
+      body {
+        overflow: auto !important;
+      }
+
+      .game-layout {
+        display: flex !important;
+        flex-direction: column;
+      }
+
+      .game-sidebar {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+
+      .game-sidebar .score-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+
+      .game-main {
+        overflow: visible !important;
+      }
+
+      .choice-board {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .question-photo {
+        max-height: 45vh;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  /* ---------- Photo on question screen ---------- */
+
+  const questionPhoto = document.createElement("img");
+  questionPhoto.className = "question-photo";
+  questionPhoto.alt = "題目圖片";
+  questionPhoto.hidden = true;
+
+  questionText.insertAdjacentElement("afterend", questionPhoto);
+
+  function showCurrentPhoto() {
+    if (
+      typeof currentCard !== "undefined" &&
+      currentCard &&
+      typeof currentCard.image === "string" &&
+      currentCard.image.startsWith("data:image/")
+    ) {
+      questionPhoto.src = currentCard.image;
+      questionPhoto.hidden = false;
+    } else {
+      questionPhoto.removeAttribute("src");
+      questionPhoto.hidden = true;
+    }
+  }
+
+  /*
+    Watch for a new question being opened.
+    This works for Parts A, B and C.
+  */
+  const observer = new MutationObserver(showCurrentPhoto);
+
+  observer.observe(questionText, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+
+  observer.observe(questionScreen, {
+    attributes: true,
+    attributeFilter: ["hidden"]
+  });
+
+  /* ---------- Photo editor ---------- */
+
+  const photoEditor = document.createElement("div");
+  photoEditor.className = "photo-editor";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "📷 題目圖片";
+
+  const instructions = document.createElement("p");
+  instructions.className = "photo-status";
+  instructions.textContent =
+    "圖片會顯示在題目下方。儲存圖片後，可下載備份，把圖片和題目一同轉移。";
+
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "image/*";
+
+  const savePhotoButton = document.createElement("button");
+  savePhotoButton.type = "button";
+  savePhotoButton.className = "primary";
+  savePhotoButton.textContent = "💾 儲存圖片";
+
+  const removePhotoButton = document.createElement("button");
+  removePhotoButton.type = "button";
+  removePhotoButton.className = "secondary";
+  removePhotoButton.textContent = "🗑️ 刪除圖片";
+
+  const status = document.createElement("p");
+  status.className = "photo-status";
+
+  photoEditor.append(
+    heading,
+    instructions,
+    fileInput,
+    savePhotoButton,
+    removePhotoButton,
+    status
+  );
+
+  editor.appendChild(photoEditor);
+
+  function updatePhotoStatus() {
+    fileInput.value = "";
+
+    if (currentCard && currentCard.image) {
+      status.textContent = "這條題目目前已有圖片。";
+    } else {
+      status.textContent = "這條題目目前沒有圖片。";
+    }
+  }
+
+  editButton.addEventListener("click", updatePhotoStatus);
+
+  /*
+    Resize photos to reduce backup size and browser storage use.
+    Images are saved as JPEG.
+  */
+  function resizeImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onerror = () => reject(new Error("無法讀取圖片"));
+
+      reader.onload = () => {
+        const image = new Image();
+
+        image.onerror = () => reject(new Error("無法開啟圖片"));
+
+        image.onload = () => {
+          try {
+            const maxSide = 1200;
+            const scale = Math.min(
+              1,
+              maxSide / Math.max(image.width, image.height)
+            );
+
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+
+            const context = canvas.getContext("2d");
+
+            if (!context) {
+              reject(new Error("無法處理圖片"));
+              return;
+            }
+
+            // White background for transparent images.
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          } catch (error) {
+            reject(error);
+          }
+        };
+
+        image.src = reader.result;
+      };
+
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function saveDataAndCheck() {
+    /*
+      persist() is supplied by the existing game.
+      It saves the question data, including the image.
+    */
+    persist();
+
+    try {
+      const saved = localStorage.getItem(storageKey);
+
+      if (!saved) {
+        return false;
+      }
+
+      const parsed = JSON.parse(saved);
+      return !!parsed.data;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  savePhotoButton.addEventListener("click", async () => {
+    const file = fileInput.files[0];
+
+    if (!currentCard) {
+      alert("請先開啟一條題目。");
+      return;
+    }
+
+    if (!file) {
+      alert("請先選擇圖片。");
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      alert("請選擇圖片檔案。");
+      return;
+    }
+
+    const cardBeingEdited = currentCard;
+
+    savePhotoButton.disabled = true;
+    status.textContent = "正在處理圖片……";
+
+    try {
+      const imageData = await resizeImage(file);
+
+      if (currentCard !== cardBeingEdited) {
+        alert("題目已改變，圖片沒有儲存。請重新選擇。");
+        return;
+      }
+
+      cardBeingEdited.image = imageData;
+
+      const saved = saveDataAndCheck();
+      showCurrentPhoto();
+      fileInput.value = "";
+
+      if (saved) {
+        status.textContent = "圖片已加入這條題目。";
+        alert("圖片已儲存！建議再下載一份備份。");
+      } else {
+        status.textContent =
+          "圖片已加入目前遊戲，但瀏覽器可能未能儲存。請立即下載備份。";
+        alert(
+          "圖片已加入目前遊戲，但瀏覽器可能未能保存。\n\n" +
+          "請立即按「下載備份」，以免關閉後遺失。"
+        );
+      }
+
+    } catch (error) {
+      status.textContent = "圖片處理失敗，請試另一張圖片。";
+      alert("無法處理這張圖片，請試另一張。");
+
+    } finally {
+      savePhotoButton.disabled = false;
+    }
+  });
+
+  removePhotoButton.addEventListener("click", () => {
+    if (!currentCard || !currentCard.image) {
+      alert("這條題目沒有圖片。");
+      return;
+    }
+
+    if (!confirm("確定刪除這條題目的圖片？")) {
+      return;
+    }
+
+    delete currentCard.image;
+    const saved = saveDataAndCheck();
+
+    showCurrentPhoto();
+    updatePhotoStatus();
+
+    if (saved) {
+      alert("圖片已刪除。");
+    } else {
+      alert("圖片已從目前遊戲刪除，但瀏覽器可能未能保存。請下載備份。");
+    }
+  });
+
+  showCurrentPhoto();
+})();
+</script>
+</body>
+</html>
